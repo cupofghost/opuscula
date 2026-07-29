@@ -1,0 +1,14 @@
+{
+  "schemaId": "pianola",
+  "groups": 6,
+  "params": 21,
+  "mustContain": [
+    "officina:1",
+    "__iosAudio",
+    "mediaSession",
+    "OfflineAudioContext",
+    "function xTime(",
+    "CONVERGENCE",
+    "prefers-reduced-motion"
+  ]
+}
