@@ -13,7 +13,7 @@ repo, flag that instead of doing it.
 
 ## Architecture
 
-**OPVSCVLA is thirty independent single-file Web Audio machines** plus a static
+**OPVSCVLA is thirty-one independent single-file Web Audio machines** plus a static
 landing page. There is **no build step, no bundler, no dependencies, no npm, no
 samples, no server-side anything.** Each `op.` is one self-contained
 `index.html` — inline `<style>`, inline `<script>`, all synthesis in the
@@ -103,6 +103,7 @@ amadinda/index.html  op. XXVII AMADINDA   — Baganda royal log xylophone, equip
 bani/index.html      op. XXVIII BANI      — Georgian table-song polyphony, adaptive intonation
 persona/index.html   op. XXIX  PERSONA    — the singing automaton (formant speech synthesis; after "I Feel Fantastic")
 fresh/index.html     op. XXX   FRESH      — '80s rap & hip hop, the golden age (formant rap voice + synthesized turntables)
+siku/index.html      op. XXXI  SIKU       — Andean sikuri panpipe hocket (ira/arka split the scale between two players)
 ```
 
 The `op.` roman-numeral order is fixed and lives in `index.html` and `README.md`;
