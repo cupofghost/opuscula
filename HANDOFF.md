@@ -139,6 +139,14 @@ keep all three (page, README, this file) in sync when adding a machine.
   music-theory / design reasoning lives there), and **open a PR** — every task
   ends in a PR the maintainer reviews and merges. Never push to `main`, never
   merge your own PR. See Workflow.
+- **Repo version:** a root `VERSION` file (plain `x.y`, no `v` prefix) is the
+  maintainer's own tracking number for the whole catalogue — it does not
+  gate anything and `dev/check.mjs` does not enforce it. Bump the minor digit
+  in your PR whenever your change ships something the maintainer would want
+  to see reflected (a new machine, a notable feature or fix); leave it alone
+  for small copy/registry-only touches. Mirror the same number in the
+  `index.html` footer (`v0.7` next to the GitHub link) so both update in one
+  PR.
 
 ## Quality bar
 
