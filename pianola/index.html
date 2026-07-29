@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#17110b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PIANOLA — Conlon Nancarrow's tempo canons</title>
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=EB+Garamond:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   PIANOLA — Conlon Nancarrow's tempo canons on a synthesized player piano.
+   Parlour trade: dark walnut #17110b · paper cream #e8dcc0 · one dry red
+   #c0503a · brass #c9a24a · a cold slate for the fourth roll colour.
+   The look is a piano roll on a wooden case: cream punches on paper,
+   the tracker bar in brass, the convergence line inked in red.
+   ===================================================================== */
+:root{
+  color-scheme:dark;
+  --ground:#17110b; --panel:#100c07; --paper:#e8dcc0; --red:#c0503a;
+  --brass:#c9a24a; --slate:#7d97a6;
+  --txt:#e8dcc0; --dim:#9b8a6d; --hair:rgba(201,162,74,.20); --hair2:rgba(201,162,74,.10);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px;background:var(--ground)}
+body{
+  background:var(--ground);
+  background-image:radial-gradient(120% 80% at 50% -8%, rgba(201,162,74,.055), transparent 55%),
+                   radial-gradient(90% 60% at 50% 110%, rgba(192,80,58,.05), transparent 60%);
+  color:var(--txt);font-family:'EB Garamond',Georgia,serif;
+  min-height:100vh;display:flex;justify-content:center;
+  padding:max(14px,env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));
+}
+.pit{
+  width:100%;max-width:600px;background:var(--panel);
+  border:1.5px solid var(--brass);
+  box-shadow:0 0 0 5px var(--ground),0 0 0 6.5px var(--hair),inset 0 0 70px rgba(0,0,0,.55);
+  display:flex;flex-direction:column;padding:0 0 18px;
+}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+
+.exit{position:sticky;top:max(6px,env(safe-area-inset-top));z-index:100;display:flex;width:fit-content;align-items:center;gap:.55em;margin:14px 0 0 14px;padding:7px 13px 7px 11px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:#e9e2d2;background:rgba(16,12,7,.5);border:1px solid rgba(233,226,210,.24);border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:border-color .15s ease,background .15s ease,transform .12s ease}
+.bench{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));z-index:100;display:flex;width:-moz-fit-content;width:fit-content;align-items:center;gap:.55em;padding:7px 13px 7px 11px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:#e9e2d2;background:rgba(16,12,7,.5);border:1px solid rgba(233,226,210,.24);border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:border-color .15s ease,background .15s ease,transform .12s ease}
+.bench:hover,.bench:focus-visible{color:#fff;border-color:rgba(233,226,210,.72);background:rgba(12,9,5,.8);outline:none}
+.bench:active,.exit:active{transform:translateY(1px)}
+@media(prefers-reduced-motion:reduce){.bench,.exit{transition:none}}
+.exit:hover,.exit:focus-visible{color:#fff;border-color:rgba(233,226,210,.7);background:rgba(16,12,7,.82);outline:none}
+.exit .x{font-size:15px;line-height:1;letter-spacing:0}
+
+header{padding:14px 20px 12px}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.3em;color:var(--brass);text-transform:uppercase}
+h1{font-family:'Cormorant SC',serif;font-weight:700;font-size:clamp(2.6rem,13vw,4.2rem);
+  letter-spacing:.14em;line-height:1;color:var(--txt);margin:6px 0 8px;text-indent:.14em;
+  text-shadow:0 1px 0 rgba(201,162,74,.22)}
+.sub{font-style:italic;font-size:1rem;color:var(--txt);line-height:1.45}
+.sub b{font-style:normal;color:var(--brass)}
+.credit{font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--dim);letter-spacing:.06em;margin-top:9px;text-transform:uppercase}
+
+.plate{position:relative;margin:2px 14px 0;border:1px solid var(--hair);background:var(--ground)}
+.plate canvas{display:block;width:100%;height:auto}
+.plate .tag{position:absolute;top:7px;left:10px;font-family:'IBM Plex Mono',monospace;font-size:.56rem;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.plate .tagr{left:auto;right:10px;text-align:right}
+.plate .tag b{color:var(--brass)}
+
+.controls{padding:14px 20px 0;display:flex;flex-direction:column;gap:14px}
+.lab{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.26em;color:var(--brass);text-transform:uppercase;margin-bottom:7px;display:flex;justify-content:space-between;gap:1em}
+.lab .rd{color:var(--txt);letter-spacing:.05em;text-transform:none;text-align:right;font-size:.62rem}
+
+button{font-family:'EB Garamond',serif;color:var(--txt);background:transparent;
+  border:1px solid var(--hair);cursor:pointer;touch-action:manipulation;letter-spacing:.05em}
+button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+button:active{transform:translateY(1px)}
+button,canvas{-webkit-user-select:none;user-select:none}
+
+.pick{width:100%;padding:16px;font-family:'Cormorant SC',serif;font-weight:600;
+  font-size:1.25rem;letter-spacing:.3em;text-transform:uppercase;border-width:1.5px;
+  border-color:var(--brass);transition:background .15s,color .15s,border-color .15s}
+.pick.on{background:var(--red);border-color:var(--red);color:#160c09}
+.pick:disabled{opacity:.4;cursor:default}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{padding:8px 11px;font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--dim);letter-spacing:.04em}
+.chips button.on{background:var(--brass);color:#160f06;border-color:var(--brass)}
+.chips button:disabled{opacity:.28;cursor:default}
+.chips button small{display:block;font-size:.8em;opacity:.7;letter-spacing:0;text-transform:none}
+.chips button.on small{opacity:.85}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--hair)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;margin-top:-9px;border-radius:50%;background:var(--panel);border:2px solid var(--brass);box-shadow:0 0 7px rgba(201,162,74,.4)}
+input[type=range]::-moz-range-track{height:2px;background:var(--hair)}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:var(--panel);border:2px solid var(--brass)}
+
+.cut{width:100%;padding:13px;font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;border-style:dashed;border-color:var(--hair)}
+.cut:disabled{opacity:.45;cursor:default}
+.cutnote{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--dim);text-align:center;margin-top:7px;min-height:1em;letter-spacing:.05em}
+
+.foot{margin:16px 20px 0;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:.62rem;
+  letter-spacing:.2em;color:var(--dim);text-transform:uppercase;line-height:1.9;border-top:1px solid var(--hair2);padding-top:12px}
+.foot a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+.reader{margin:22px auto 4px;padding:0 18px;max-width:100%;box-sizing:border-box}
+.reader>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:.5em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.62rem;letter-spacing:.2em;
+  text-transform:uppercase;padding:8px 15px;border:1px solid;border-radius:999px;opacity:.6;
+  -webkit-user-select:none;user-select:none;transition:opacity .15s}
+.reader>summary::-webkit-details-marker{display:none}
+.reader>summary::marker{content:''}
+.reader>summary::before{content:'▸';display:inline-block;transition:transform .18s ease}
+.reader[open]>summary::before{transform:rotate(90deg)}
+.reader>summary:hover,.reader>summary:focus-visible{opacity:1;outline:none}
+.reader[open]>summary{opacity:1;margin-bottom:14px}
+.rbody{max-width:62ch;font-size:1rem;line-height:1.66;opacity:.92}
+.rbody h4{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.6rem;letter-spacing:.18em;
+  text-transform:uppercase;opacity:.62;margin:17px 0 6px;font-weight:500}
+.rbody h4:first-child{margin-top:2px}
+.rbody p{margin:0 0 11px}
+.rbody em{font-style:italic}
+.rbody a{color:inherit}
+</style>
+</head>
+<body>
+<div class="pit">
+  <a class="exit" href="../" aria-label="Back to opuscula — all works" title="opuscula"><span class="x" aria-hidden="true">←</span>opvscvla</a>
+  <a class="bench" href="../officina/#m=pianola" aria-label="Open in officina — the voicing bench" title="officina">officina</a>
+
+  <header>
+    <div class="eyebrow">op. XXXI · Conlon Nancarrow's tempo canons</div>
+    <h1>Pianola</h1>
+    <div class="sub"><b>One line played against itself at different speeds, meeting once.</b> Nancarrow punched his player-piano rolls by hand because paper does not care what human hands can reach. You set the tempo ratio between the voices and where in the piece they converge; the machine writes a subject, solves the arithmetic backwards from that single instant, and performs the canon on a synthesized player piano.</div>
+    <div class="credit">additive inharmonic strings · hardened hammers · the pneumatic machine itself — all synthesized, no samples · twelve-tone equal temperament, the piano's own law · the roll is the score</div>
+  </header>
+
+  <div class="plate">
+    <canvas id="cv" width="920" height="560" aria-label="A player-piano roll scrolling past a tracker bar: each note a punched slot, one colour per canon voice, with the convergence line inked across the paper ahead of the music; a keyboard strip flashes as keys strike, and a ruler below maps the whole piece"></canvas>
+    <div class="tag">CANON · <b id="ratioTag">4 : 5</b></div>
+    <div class="tag tagr"><span id="stTag">idle</span></div>
+  </div>
+
+  <div class="controls">
+
+    <div style="display:flex;gap:10px">
+      <button class="pick" id="pick" style="flex:1">Play</button>
+      <button class="pick" id="pause" style="flex:0 0 34%" disabled>Pause</button>
+    </div>
+
+    <div class="fld">
+      <div class="lab">Canon <span class="rd" id="canonrd">4 : 5 — close rational</span></div>
+      <div class="chips" id="canon"></div>
+    </div>
+
+    <div class="fld">
+      <div class="lab">Voces <span class="rd" id="vocesrd">2 voices</span></div>
+      <div class="chips" id="voces"></div>
+    </div>
+
+    <div class="fld">
+      <div class="lab">Materia <span class="rd" id="materiard">Estudio — angular chromatic cells</span></div>
+      <div class="chips" id="materia"></div>
+    </div>
+
+    <div class="fld">
+      <div class="lab">Apex <span class="rd" id="apexrd">100 · convergence at the end</span></div>
+      <input type="range" id="apex" min="0" max="100" step="1" value="100" aria-label="Where the convergence point falls in the piece">
+    </div>
+
+    <div class="fld">
+      <div class="lab">Furia <span class="rd" id="furiard">30 · a pianist could nearly play it</span></div>
+      <input type="range" id="furia" min="0" max="100" step="1" value="30" aria-label="How far past human hands the roll is punched">
+    </div>
+
+    <div class="fld">
+      <div class="lab">Tempo <span class="rd" id="tempord">112 · base rate</span></div>
+      <input type="range" id="tempo" min="72" max="168" step="1" value="112" aria-label="Base tempo the ratios multiply">
+    </div>
+
+    <div class="fld">
+      <button class="cut" id="cut">Cut the roll · 16-bit WAV</button>
+      <div class="cutnote" id="cutnote">renders the whole roll, pre-roll to wheeze</div>
+    </div>
+  </div>
+
+  <details class="reader">
+    <summary>On this music · Nancarrow and the tempo canon</summary>
+    <div class="rbody">
+      <h4>What you're hearing</h4>
+      <p>One piece of music playing against itself at two, three or four different <em>speeds</em> at once. Every voice states exactly the same subject — the same notes in the same order — but each runs at its own tempo, so they drift apart and then, at one calculated instant, line up. That instant is the <b>convergence point</b>, and the whole piece is arithmetic solved backwards from it. The instrument is a player piano: nothing here is played by hands, and the roll is the score.</p>
+      <h4>Conlon Nancarrow</h4>
+      <p>Nancarrow (1912, Texarkana — 1997, Mexico City) played jazz trumpet, went to Spain to fight with the Abraham Lincoln Brigade, and came home to a country that took his passport for it. In 1940 he moved to Mexico City, where he spent four decades composing in near-total obscurity for an instrument nobody considered an instrument. From the late 1940s he punched his piano rolls by hand on a manual punching machine — months of work per minute of music — precisely because paper does not care what a pianist's hands can reach. When György Ligeti came across the records in 1980 he called the music some of the most significant of the century; Kyle Gann's <em>The Music of Conlon Nancarrow</em> (1995) is the standard study and the source of the terms used here.</p>
+      <h4>The tempo canon</h4>
+      <p>A canon offsets a line against itself. Bach offset his in <em>time</em> and <em>pitch</em>; Nancarrow's great form offsets it in <em>tempo</em>. The voices are the same music living at different rates — close ones like 4:5, whole families like 17:18:19:20 whose near-unison tempos shear apart over minutes, and — because a roll is punched by measurement, not counted by a player — ratios no ensemble could hold: 2:√2, or e:π. In "Canon X" (Study No. 21) one voice speeds up continuously while the other slows down, and they cross. This machine offers all of these as the <b>Canon</b> law; where a family has spare voices, <b>Voces</b> adds them, and slower voices sit lower, Nancarrow's habit — the bass moves slow while the treble streaks.</p>
+      <h4>The convergence point</h4>
+      <p><b>Apex</b> is the one control that shapes the whole form. It says <em>where</em> the voices meet. At 0 they all strike the first beat together and diverge for the rest of the piece; at 100 the piece is one long convergence that lands on the final beat — the classic Nancarrow arc; in between it is an arch, closing and opening again. The machine picks a structural downbeat of the subject as the anchor, then computes every voice's start so that all of them sound that beat at the same wall-clock instant. Every note's time is derived by subtraction from that instant rather than by adding up intervals, so no drift can accumulate into the one moment the piece exists for. The red line inked across the paper is that instant, drawn before the music reaches it.</p>
+      <h4>Materia and Furia</h4>
+      <p><b>Materia</b> chooses the subject's grammar. <em>Boogie</em> is where Nancarrow started — swung blues figures over a walking bass, riffs repeated. <em>Estudio</em> is the mature abstract world: angular chromatic lines, wide leaps, staccato cells in additive groupings. <em>Ostinato</em> is a short isorhythmic cell whose rhythm series and pitch series are different lengths, so it rotates against itself; paired with the close ratios it makes the tempo shear completely naked. <b>Furia</b> is how far past human hands the roll is punched: at 0 a pianist could nearly play it; rising, it adds doubled octaves, chord thickenings, grace clusters, repeated notes at mechanical rates, and at the top the glissando sheets. It is generated, never improvised — the same pressing always punches the same holes.</p>
+      <h4>Why twelve-tone equal temperament, here</h4>
+      <p>Most of this collection refuses equal temperament: where a tradition tunes by exact ratios, the machines use exact ratios. The player piano is the opposite case. It is a piano — its tuning is decided by a tuner and a set of steel strings before any roll is fed into it, and the tradition Nancarrow worked in is exactly twelve-tone equal temperament. So this machine is 12-ET on the same principle that makes the others just: <em>don't approximate where the tradition is exact</em>. A retuned player piano would be a different machine.</p>
+      <h4>The roll is the score</h4>
+      <p>The canvas is a piano roll scrolling past the tracker bar — pitch across, time down, every note a punched slot, one colour per voice. Because every voice plays the same subject at a different speed, you are looking at the same constellation of holes repeated at different vertical stretches; the law is literally visible on the paper. The red convergence line is drawn ahead of the music, so the eye can anticipate the moment the coloured constellations align. In Canon X the ruler below also draws the two tempo curves crossing.</p>
+      <h4>How the sound is made</h4>
+      <p>No samples. Each string is a stack of partials with real piano <b>inharmonicity</b> — a stiff steel string's <em>n</em>th partial sits slightly sharp of <em>n</em> times the fundamental, and the effect grows into the treble — each partial on its own exponential decay, upper ones dying first, the fundamental on a two-stage decay of bloom and long tail; bass notes get a detuned unison pair, because real pianos are multi-strung. On top of that a hammer: a few milliseconds of band-limited noise tracking the pitch, plus the key-action click. Nancarrow had the hammers of his two Ampico reproducing pianos hardened, one set covered in metal, for a bright, hard, honky-tonk bark; the <b>tack</b> control on the voicing bench morphs toward that. Under everything sits the machine itself — pump and motor rumble, the paper hiss, and the wheeze of the mechanism starting and stopping — which is what makes this a pianola rather than a MIDI piano.</p>
+      <h4>The name</h4>
+      <p><em>Pianola</em> was the Aeolian Company's trade name, registered in 1900, that became the world's generic word for the instrument — named here in the parlour-trade English that is this music's mother tongue.</p>
+    </div>
+  </details>
+
+  <div class="foot">
+    op. XXXI · <a href="../">opvscvla</a> · keys: space=play · p=pause · r=aliud · c=cut<br>
+    1–7=canon · v=voces · m=materia · a/A=apex
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   READER'S GUIDE — PIANOLA (op. XXXI)
+   ---------------------------------------------------------------------
+   Conlon Nancarrow's tempo canons as a solved object. One SUBJECT is
+   written by a MATERIA grammar (boogie / estudio / ostinato) as an event
+   list in beats; FURIA elaborates it deterministically (octaves, chord
+   thickenings, grace clusters, repeated notes, glissando sheets) without
+   moving the base skeleton. Each voice then plays that identical subject
+   at its own rate, taken from the CANON family (4:5 · 3:4:5 · 12:15:20 ·
+   17:18:19:20 · 2:√2 · e:π · X).
+
+   THE ONE PIECE OF ARITHMETIC. Each voice i has a closed-form map from
+   subject beat to elapsed seconds, T_i(b) — for rational and irrational
+   families a division, for Canon X the integral of a log-linear tempo
+   ramp. APEX picks an anchor beat b* on a phrase boundary; the
+   convergence instant is t_c = max_i T_i(b*), and voice i's onset for
+   beat b is
+
+        t = t_c + ( T_i(b) − T_i(b*) )
+
+   — every time derived by SUBTRACTION FROM t_c, never by accumulating
+   deltas, so the alignment at b* is exact by construction and identical
+   in the realtime scheduler and the offline render. The voice with the
+   largest T_i(b*) (the slowest) starts at 0 and states the subject once
+   across the whole piece; the others are squeezed around t_c.
+
+   THIS FILE: iOS/Media Session → law (families, grammars, elaboration,
+   solve) → state → TIMBRE + OFFICINA bridge → baked buffers (hammers,
+   machine bed, room) → the piano voice → graph → transport/scheduler →
+   WAV cut → canvas (roll + tracker + keyboard + ruler) → controls →
+   hash/keys → init.
+
+   KEYS: space = play/stop · p = pause · r = aliud · c = cut ·
+         1–7 = canon · v = voces · m = materia · a/A = apex
+   ===================================================================== */
+
+/* ---- iOS audio unlock: playback session, gesture resume, interruption recovery ---- */
+function __hint(msg){
+  try{
+    const p=document.getElementById('pick')||document.querySelector('button');
+    if(!p||!p.parentNode)return;
+    let h=document.getElementById('ioshint');
+    if(!h){h=document.createElement('div');h.id='ioshint';
+      h.style.cssText='font-size:.72rem;text-align:center;opacity:.8;margin:8px 20px 0;font-style:italic;letter-spacing:.04em';
+      p.parentNode.appendChild(h);}
+    h.textContent=msg;
+  }catch(e){}
+}
+function __iosAudio(ac){
+  try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';}catch(e){}
+  const kick=()=>{try{if(st.playing&&!st.paused&&ac.state!=='running'&&ac.state!=='closed')ac.resume().catch(()=>{});}catch(e){}};
+  kick();
+  try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0);}catch(e){}
+  const onVis=()=>{try{if(document.visibilityState==='visible')kick();}catch(e){}};
+  document.addEventListener&&document.addEventListener('visibilitychange',onVis);
+  window.addEventListener&&window.addEventListener('pagehide',()=>{try{if(ac.state==='running')ac.suspend().catch(()=>{});}catch(e){}});
+  try{ac.addEventListener('statechange',()=>{
+    if(ac.state==='closed'){document.removeEventListener&&document.removeEventListener('visibilitychange',onVis);__hint('');return;}
+    if(ac.state==='running')__hint('');
+    else setTimeout(kick,60);
+  });}catch(e){}
+  setTimeout(()=>{try{if(ac.state!=='running'&&ac.state!=='closed')
+    __hint('AUDIO SUSPENDED — tap Play again · check the ring/silent switch');}catch(e){}},450);
+}
+
+/* ---- Media Session: lock-screen / notification-shade transport ---- */
+const __SILENCE='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+let __silAudio=null;
+function __mediaSessionInit(){
+  if(!('mediaSession' in navigator))return;
+  try{
+    navigator.mediaSession.setActionHandler('play',()=>{if(!st.playing)play();else if(st.paused)togglePause();});
+    navigator.mediaSession.setActionHandler('pause',()=>{if(st.playing&&!st.paused)togglePause();});
+    navigator.mediaSession.setActionHandler('stop',()=>{if(st.playing)stop();});
+    navigator.mediaSession.setActionHandler('nexttrack',()=>{aliud();});
+  }catch(e){}
+}
+function __mediaSessionUpdate(){
+  if(!('mediaSession' in navigator))return;
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({
+      title:'PIANOLA — '+FAMILIES[st.canon].label, artist:'OPVSCVLA · op. XXXI',
+      album:MATERIA[st.materia].label+' · apex '+st.apex
+    });
+    navigator.mediaSession.playbackState=(st.playing&&!st.paused)?'playing':'paused';
+  }catch(e){}
+}
+function __silStart(){
+  try{if(!__silAudio){__silAudio=new Audio(__SILENCE);__silAudio.loop=true;__silAudio.setAttribute('playsinline','');}
+    __silAudio.play().catch(()=>{});}catch(e){}
+}
+function __silStop(){try{__silAudio&&__silAudio.pause();}catch(e){}}
+
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ============================ LAW-BEGIN ==============================
+   The tempo-canon law. Pure, DOM-free, deterministic in (seed, canon,
+   voces, apex, materia, furia, tempo). NOT voicing — nothing here reads
+   TP, and TIMBRE cannot move a single onset. */
+
+const MIDI_LO=21, MIDI_HI=108;                 // a real 88-key piano
+const clampMidi=m=>clamp(Math.round(m),MIDI_LO,MIDI_HI);
+// Voices are transposed by whole octaves, so anything running off the end of
+// the keyboard FOLDS back by octaves rather than clamping: clamping would pile
+// notes onto the top key and quietly stop the voices being the same music.
+function foldMidi(m){ m=Math.round(m);
+  while(m>MIDI_HI) m-=12; while(m<MIDI_LO) m+=12; return m; }
+const mtof=m=>440*Math.pow(2,(m-69)/12);       // 12-ET: the piano's own law
+
+const PHRASE=16;                               // beats per phrase (4 cells of 4)
+const XK=2.6;                                  // Canon X tempo span across the subject
+
+// The seven tempo-ratio families. `ratios` are the integers/reals of the
+// canon; `phrases` sets the subject length, and so the piece duration —
+// VECINOS earns the longest, its shear needs minutes to read.
+const FAMILIES={
+  '45':     {label:'4 : 5',       chip:'4:5',        ratios:[4,5],            vmin:2,vmax:2,phrases:7,
+             note:'close rational — the beating of tempos'},
+  '345':    {label:'3 : 4 : 5',   chip:'3:4:5',      ratios:[3,4,5],          vmin:2,vmax:3,phrases:8,
+             note:'the triad of rates'},
+  '121520': {label:'12 : 15 : 20',chip:'12:15:20',   ratios:[12,15,20],       vmin:2,vmax:3,phrases:8,
+             note:'pairwise related — 4:5, 3:4 and 3:5 at once'},
+  'vec':    {label:'17 : 18 : 19 : 20',chip:'VECINOS',ratios:[17,18,19,20],   vmin:2,vmax:4,phrases:10,
+             note:'vecinos — near-unison tempos shearing apart over minutes'},
+  'rt2':    {label:'2 : √2',      chip:'2:√2',       ratios:[2,Math.SQRT2],   vmin:2,vmax:2,phrases:7,
+             note:'irrational — the voices never re-lock'},
+  'epi':    {label:'e : π',       chip:'e:π',        ratios:[Math.E,Math.PI], vmin:2,vmax:2,phrases:7,
+             note:'transcendental — after Study No. 40'},
+  'x':      {label:'X',           chip:'X',          ratios:null,             vmin:2,vmax:2,phrases:8,
+             note:'one voice accelerates, one decelerates — they cross'},
+};
+const CANON_ORDER=['45','345','121520','vec','rt2','epi','x'];
+
+const MATERIA={
+  boogie:  {label:'Boogie',   note:'swung blues over a walking bass'},
+  estudio: {label:'Estudio',  note:'angular chromatic cells, additive groupings'},
+  ostinato:{label:'Ostinato', note:'an isorhythmic cell — the shear laid bare'},
+};
+const MATERIA_ORDER=['boogie','estudio','ostinato'];
+
+// A punched roll's dynamics are steps, not curves.
+const VEL=[0.40,0.58,0.76,0.97];
+
+/* ---- the rate set: which voices, how fast, and how they are labelled ---- */
+function rateSet(canon,voces){
+  const F=FAMILIES[canon], v=clamp(voces,F.vmin,F.vmax);
+  if(canon==='x') return {x:true,n:2,r:[1,1],label:'X · ⇗ ⇘'};
+  const L=F.ratios, pick=[];
+  for(let i=0;i<v;i++) pick.push(L[Math.round(i*(L.length-1)/(v-1))]);
+  pick.sort((a,b)=>a-b);
+  const mean=pick.reduce((a,b)=>a+b,0)/v;
+  const label=(canon==='rt2'||canon==='epi')?F.label:pick.join(' : ');
+  return {x:false,n:v,r:pick.map(p=>p/mean),label,raw:pick};
+}
+// Canon X: the two tempos are m^±(u−u*) in subject-position u = b/B — linear
+// in log-tempo, and log-symmetric about the ANCHOR, so the instant the tempo
+// curves cross is the instant the voices meet. Elapsed time is the closed-form
+// integral of that rate, never a per-tick accumulation: accumulate and the
+// realtime scheduler and the offline render would quietly disagree about the
+// one moment the piece exists for.
+//   accel: r = m^(u−u*),  T(b) = (B/bps)·m^u*·(1 − m^−u)/ln m
+//   decel: r = m^(u*−u),  T(b) = (B/bps)·m^−u*·(m^u − 1)/ln m
+function xTime(b,B,bps,accel,uStar){
+  const u=b/B, L=Math.log(XK);
+  return accel
+    ? (B/bps)*Math.pow(XK, uStar)*(1-Math.pow(XK,-u))/L
+    : (B/bps)*Math.pow(XK,-uStar)*(Math.pow(XK, u)-1)/L;
+}
+function xRate(u,uStar,accel){ return Math.pow(XK, accel?(u-uStar):(uStar-u)); }
+
+/* ---- the subject: one event list, written by the MATERIA grammar -------
+   {b: beat, d: duration in beats, m: midi, v: velocity, k: kind}. Length
+   is a whole number of 16-beat phrases so APEX can anchor on a structural
+   downbeat. Every voice will play exactly this. */
+const BLUES=[0,3,5,6,7,10];
+const BOOGIE_BASS=[0,4,7,9,10,9,7,4];             // the walking figure
+const BOOGIE_ROOTS=[0,0,5,0,7,5,0,0,5,0,7,0];     // I I IV I V IV I I …
+const ADDITIVE=[[3,3,2],[2,3,3],[3,2,3],[2,2,2,2],[3,3,1,1],[2,2,3,1]];
+const LEAPS=[-13,-11,-10,-8,-7,-6,-3,-2,-1,1,2,3,6,7,8,10,11,13];
+
+function genSubject(seed,materia,phrases){
+  const rng=mulberry32((seed^0x50494e4f)>>>0);
+  const B=phrases*PHRASE, ev=[];
+  const push=(b,d,m,v,k)=>{ if(b>=0&&b<B) ev.push({b,d,m:clampMidi(m),v,k:k||'note'}); };
+
+  if(materia==='estudio'){
+    let cur=60, dir=1, centre=60;
+    for(let p=0;p<phrases;p++){
+      centre=clamp(centre+((rng()*3|0)-1)*5,46,74);
+      for(let c=0;c<4;c++){
+        const cellB=p*PHRASE+c*4;
+        const grp=ADDITIVE[(rng()*ADDITIVE.length)|0];
+        let e8=0;
+        for(const g of grp){
+          const b=cellB+e8*0.5;
+          if(rng()<0.14){e8+=g;continue;}                       // a punched rest
+          let step=LEAPS[(rng()*LEAPS.length)|0];
+          if(rng()<0.45) step=Math.abs(step)*dir;               // hold the contour
+          cur=clamp(cur+step,centre-19,centre+19);
+          if(rng()<0.16) dir=-dir;
+          push(b,0.19,cur,VEL[c===0?3:(rng()<0.4?2:1)],'note');
+          if(g>=3&&rng()<0.34){                                 // an inner fill
+            const off=(g===3?2:1)*0.5;
+            push(b+off,0.16,clamp(cur+(rng()<0.5?-1:1)*((rng()*4|0)+1),centre-19,centre+19),VEL[1],'note');
+          }
+          e8+=g;
+        }
+      }
+    }
+  } else if(materia==='boogie'){
+    const swing=0.15;                                            // eighth-note swing
+    const sw=i=>(i%2?swing*0.5:0);
+    let riff=null;
+    for(let p=0;p<phrases;p++){
+      const root=BOOGIE_ROOTS[p%BOOGIE_ROOTS.length];
+      if(!riff||rng()<0.34){                                     // riff repetition, varied
+        riff=[];
+        for(let i=0;i<8;i++) riff.push(rng()<0.28?null:BLUES[(rng()*BLUES.length)|0]+(rng()<0.25?12:0));
+      }
+      for(let bar=0;bar<4;bar++){
+        const bar0=p*PHRASE+bar*4;
+        for(let i=0;i<8;i++){                                    // left hand: walking bass
+          const b=bar0+i*0.5+sw(i);
+          push(b,0.42,40+root+BOOGIE_BASS[i],VEL[i%2?1:2],'note');
+        }
+        for(let i=0;i<8;i++){                                    // right hand: the riff
+          const dg=riff[i]; if(dg==null) continue;
+          const b=bar0+i*0.5+sw(i);
+          const acc=(i===0||i===5);
+          push(b,0.3,64+root+dg,VEL[acc?3:1],'note');
+          if(acc&&rng()<0.45) push(b,0.3,64+root+dg-((rng()<0.5)?3:5),VEL[2],'note');
+        }
+        if(bar===3&&rng()<0.6){                                  // a turnaround run
+          for(let i=0;i<6;i++) push(bar0+2+i*0.25,0.2,52+root+BLUES[i%BLUES.length]+(i>3?12:0),VEL[2],'note');
+        }
+      }
+    }
+  } else {                                                       // ostinato — isorhythm
+    const taleaSets=[[0.5,0.5,1,0.5,0.75,0.75],[0.75,0.25,0.5,1,0.5],[1,0.5,0.5,0.75,0.75,0.5],[0.5,0.75,0.25,0.5,1,0.5,0.5]];
+    const talea=taleaSets[(rng()*taleaSets.length)|0];
+    const colourLen=5+((rng()*3)|0);                             // ≠ talea length: it rotates
+    const centre=52+((rng()*10)|0);
+    const colour=[];
+    for(let i=0;i<colourLen;i++) colour.push(centre+[0,2,3,5,7,8,10,12,14][(rng()*9)|0]);
+    let b=0,i=0;
+    while(b<B){
+      const d=talea[i%talea.length];
+      push(b,Math.min(d*0.85,0.5),colour[i%colourLen],VEL[i%talea.length===0?2:1],'note');
+      b+=d;i++;
+    }
+    for(let p=0;p<phrases;p++) push(p*PHRASE,1.2,centre-24,VEL[3],'note');   // the phrase pedal
+  }
+
+  ev.sort((a,b)=>a.b-b.b||a.m-b.m);
+  return {ev,beats:B,phrases};
+}
+
+/* ---- FURIA: deterministic elaboration past what hands can reach --------
+   Elaborations are ADDED to the subject; the base skeleton never moves, so
+   the beat→time map (and therefore the convergence) is untouched and a
+   FURIA change can be re-spliced into a running piece. */
+function elaborate(sub,furia,seed){
+  const f=clamp(furia,0,100)/100;
+  if(f<=0) return sub.ev.slice();
+  const rng=mulberry32((seed^0x46555249)>>>0);
+  const out=sub.ev.slice(), B=sub.beats;
+  for(const e of sub.ev){
+    if(rng()<0.50*f)                                           // doubled octaves
+      out.push({b:e.b,d:e.d,m:clampMidi(e.m+(e.m<58?12:-12)),v:e.v*0.85,k:'doub'});
+    if(rng()<0.26*f)                                           // chord thickening
+      out.push({b:e.b,d:e.d,m:clampMidi(e.m+[3,4,7,10][(rng()*4)|0]),v:e.v*0.78,k:'thick'});
+    if(rng()<0.16*f){                                          // grace-note cluster
+      const n=2+((rng()*2)|0);
+      for(let i=0;i<n;i++)
+        out.push({b:Math.max(0,e.b-(n-i)*0.055),d:0.05,m:clampMidi(e.m-(n-i)*((rng()*2|0)+1)),v:e.v*0.55,k:'grace'});
+    }
+    if(f>0.55&&rng()<0.10*f){                                  // repeated notes, mechanical
+      const n=3+((rng()*4)|0), sp=0.075;
+      for(let i=1;i<=n;i++) out.push({b:e.b+i*sp,d:sp*0.7,m:e.m,v:e.v*(0.78-0.04*i),k:'rep'});
+    }
+  }
+  if(f>0.70){                                                  // the glissando sheets
+    const nG=1+Math.round((f-0.70)/0.30*4);
+    for(let g=0;g<nG;g++){
+      const p=(rng()*sub.phrases)|0, up=rng()<0.5;
+      const b0=p*PHRASE+((rng()*3)|0)*4, span=1.5, steps=16;
+      const lo=30+((rng()*14)|0), hi=lo+52;
+      for(let i=0;i<steps;i++){
+        const frac=i/(steps-1);
+        const m=Math.round(up?lo+frac*(hi-lo):hi-frac*(hi-lo));
+        const b=b0+frac*span;
+        if(b<B) out.push({b,d:0.08,m,v:0.5,k:'gliss'});
+      }
+    }
+  }
+  out.sort((a,b)=>a.b-b.b||a.m-b.m);
+  return out;
+}
+
+/* ---- the density budget -----------------------------------------------
+   A hand punching machine has no CPU; this one does. So the subject is
+   rationed before it is ever handed to the voices: a sliding window over
+   the SUBJECT, in beats, keeps at most so many onsets, dropping the
+   lowest-priority kinds first. Doing it here — once, in beat space — is
+   what keeps the canon a canon: every voice then plays a byte-identical
+   copy of the same rationed subject, which would not be true if each
+   voice were thinned separately against wall-clock density.
+
+   The window is sized at the fastest voice and the fastest tempo the
+   slider allows, so the budget is a constant of (canon, voces) and TEMPO
+   stays a pure time-scaling of the solved schedule. */
+const PRIO={note:3,doub:2,thick:2,rep:1,grace:1,gliss:1};
+const WIN=0.20, WIN_CAP=14, TEMPO_MAX=168;   // ≤ 14 onsets/200 ms, all voices
+function thinSubject(evs,rMax,n){
+  const wb=WIN*(TEMPO_MAX/60)*rMax;          // the window, measured in beats
+  const cap=Math.max(3,Math.floor(WIN_CAP/n));
+  evs.sort((a,b)=>a.b-b.b||a.m-b.m);
+  // pass 1 — choose candidates highest-priority first, so what gets rationed
+  // away is ornament before it is ever the subject itself
+  const sel=[], beats=[];
+  const lower=x=>{let lo=0,hi=beats.length;
+    while(lo<hi){const m=(lo+hi)>>1; if(beats[m]<x)lo=m+1;else hi=m;} return lo;};
+  for(let pass=3;pass>=1;pass--)
+    for(const e of evs){
+      if((PRIO[e.k]||1)!==pass) continue;
+      const i=lower(e.b);
+      if(i-lower(e.b-wb)>=cap) continue;
+      sel.push(e); beats.splice(i,0,e.b);
+    }
+  sel.sort((a,b)=>a.b-b.b||a.m-b.m);
+  // pass 2 — walk the survivors in order and enforce the bound exactly, so NO
+  // window of wb beats can hold more than `cap` onsets in any voice. A full
+  // window still yields to a higher-priority arrival: the subject displaces
+  // its own ornament rather than being displaced by it.
+  const keep=[], win=[];
+  for(const e of sel){
+    const p=PRIO[e.k]||1;
+    while(win.length&&win[0].b<=e.b-wb) win.shift();
+    if(win.length>=cap){
+      let q=-1;
+      for(let i=0;i<win.length;i++) if(win[i].p<p&&(q<0||win[i].p<win[q].p)) q=i;
+      if(q<0) continue;
+      keep[win[q].i]=null; win.splice(q,1);
+    }
+    keep.push(e); win.push({b:e.b,p,i:keep.length-1});
+  }
+  return keep.filter(Boolean);
+}
+
+/* ---- solve: the whole piece as one object ------------------------------
+   Returns absolute-seconds events for every voice, the convergence instant,
+   and the durations the canvas and the render both read. */
+const PRE=2.4, TAIL=3.2;                     // pre-roll and wheeze-down
+const OCTS={2:[-12,0],3:[-12,0,12],4:[-24,-12,0,12]};
+
+function solve(s){
+  const F=FAMILIES[s.canon], RS=rateSet(s.canon,s.voces);
+  const sub=genSubject(s.seed,s.materia,F.phrases);
+  const B=sub.beats, bps=s.tempo/60;
+  // APEX picks the anchor: a structural downbeat (a phrase head, or the end).
+  const bStar=clamp(Math.round(s.apex/100*sub.phrases),0,sub.phrases)*PHRASE;
+  const uStar=bStar/B;
+  // the fastest rate any voice reaches — what the density budget is sized on
+  const rMax=RS.x?Math.pow(XK,Math.max(uStar,1-uStar)):Math.max.apply(null,RS.r);
+  const full=thinSubject(elaborate(sub,s.furia,s.seed),rMax,RS.n);
+  // beat -> elapsed seconds, per voice, in closed form.
+  const Tf=RS.x
+    ? [b=>xTime(b,B,bps,true,uStar), b=>xTime(b,B,bps,false,uStar)]
+    : RS.r.map(r=>(b=>b/(bps*r)));
+  const tStar=Tf.map(f=>f(bStar));
+  const tcRel=Math.max.apply(null,tStar);                     // the convergence instant
+  const ends=Tf.map((f,i)=>tcRel-tStar[i]+f(B));
+  const bodyDur=Math.max.apply(null,ends);
+  const oct=OCTS[RS.n];
+  const gShift=(mulberry32((s.seed^0x4f435400)>>>0)()<0.5)?0:12;
+
+  const evs=[];
+  for(let vi=0;vi<RS.n;vi++){
+    const T=Tf[vi], off=PRE+tcRel-tStar[vi], o=oct[vi]+gShift;
+    for(const e of full){
+      const t=off+T(e.b);                       // === PRE + t_c + (T(b) − T(b*))
+      const d=Math.max(0.03,T(e.b+e.d)-T(e.b));
+      evs.push({t,d,m:foldMidi(e.m+o),v:e.v,k:e.k,vi,b:e.b});
+    }
+  }
+  evs.sort((a,b)=>a.t-b.t);
+  const starts=Tf.map((f,i)=>PRE+tcRel-tStar[i]);
+  return {evs,tc:PRE+tcRel,bodyDur,D:PRE+bodyDur+TAIL,PRE_END:PRE+bodyDur+0.6,
+          B,bStar,uStar,phrases:sub.phrases,
+          RS,F,starts,ends:ends.map(e=>PRE+e),Tf,bps,subCount:sub.ev.length};
+}
+/* ============================ LAW-END ================================= */
+
+/* ------------------------------- state ---------------------------------- */
+const st={canon:'45',voces:2,apex:100,materia:'estudio',furia:30,tempo:112,
+          seed:1,playing:false,paused:false};
+
+/* ==================== TIMBRE — the voicing of this machine ===============
+   Every synthesis constant in one documented place; the code reads
+   TP.<group>.<param>. Open ../officina/ — the voicing bench — to move these
+   live, save presets and export them; ?factory hears the shipped voice. The
+   LAW above (ratios, grammars, the convergence arithmetic, the density
+   budget) is deliberately NOT here. */
+const TIMBRE={
+  id:'pianola', title:'PIANOLA · op. XXXI',
+  doc:'A player piano, synthesized from first principles. Each STRING is a stack of partials placed by real piano inharmonicity — partial n at n·f·√(1+B·n²), with B rising into the treble — each on its own exponential decay, the fundamental on a two-stage bloom-and-tail, and a detuned unison pair in the bass. The HAMMER is a few milliseconds of noise tracking the pitch plus the key-action click; its TACK morphs toward the metal-covered hammers Nancarrow had fitted — brighter, harder, shorter. The DAMPER stops a note at its written length, except in the top octaves, which on a real piano have no dampers at all. MACHINE is the pianola itself: pump and motor rumble, paper hiss, and the wheeze at the roll’s ends. Each key is baked once per pressing, at two velocity tiers, so that a full-FURIA roll can be cut quickly and cut the same bytes twice — which means STRING and HAMMER edits re-bake the kit and land on the notes struck NEXT, while notes already ringing keep the voice they were struck with. DAMPER, MACHINE, ROOM and MASTER ride in live. ► HEAR auditions a group on its own.',
+  groups:{
+    string:{label:'string',doc:'The struck string: an additive stack of inharmonic partials, upper ones dying first. Partial n sits at n·f·√(1+B·n²) — the stiffness of real steel wire, which is why a piano’s octaves are stretched. A strike-point comb notches the partial the hammer lands on.',params:{
+      partialCount:{v:6,min:3,max:8,step:1,label:'partials',doc:'partials per note in the bass and middle; the treble takes fewer automatically, as real short strings do'},
+      inharmB:{v:0.00042,min:0,max:0.003,step:0.00001,label:'inharmonicity B',doc:'the stiffness coefficient at the bottom of the middle register; doubles roughly every 14 semitones upward. 0 = a perfectly flexible (unreal) string'},
+      brightTilt:{v:1.15,min:0.6,max:2,step:0.01,label:'partial rolloff',doc:'amplitude of partial n falls as n^−tilt; lower = brighter'},
+      decayFast:{v:0.09,min:0.02,max:0.4,step:0.005,unit:'s',label:'bloom',doc:'the fundamental’s fast first stage — the strike settling'},
+      decayTail:{v:3.4,min:0.5,max:9,step:0.1,unit:'s',label:'tail',doc:'the long second stage, scaled shorter as the register rises'},
+      unisonDetune:{v:2.6,min:0,max:12,step:0.1,unit:'¢',label:'unison detune',doc:'bass notes are multi-strung; the pair beats slowly against itself'},
+      level:{v:0.62,min:0,max:1.4,step:0.01,label:'level'},
+    }},
+    hammer:{label:'hammer',doc:'The transient. A short band of noise whose band tracks the pitch of the string it lands on, plus the click of the key action arriving. Nancarrow had the hammers of his two Ampico pianos hardened and one set covered in metal; TACK is that morph.',params:{
+      thumpLevel:{v:0.30,min:0,max:1,step:0.01,label:'thump',doc:'level of the felt strike noise'},
+      thumpMs:{v:26,min:6,max:60,step:1,unit:'ms',label:'thump length'},
+      clickLevel:{v:0.35,min:0,max:1.2,step:0.01,label:'action click',doc:'the key mechanism, not the string'},
+      tack:{v:0.34,min:0,max:1,step:0.01,label:'tack',doc:'0 = felt, 1 = metal-covered: raises the strike noise, tilts the partials up and shortens the tail — the bright bark'},
+    }},
+    damper:{label:'damper',doc:'What stops a note. The written length ends in a fast damped release; above the damper line the strings ring on, because a real piano has no dampers up there.',params:{
+      releaseMs:{v:90,min:10,max:400,step:5,unit:'ms',label:'release'},
+      undampedFromMidi:{v:88,min:60,max:108,step:1,label:'damper line',doc:'MIDI note above which strings are left undamped (88 ≈ E6)'},
+    }},
+    machine:{label:'the machine',doc:'The pianola itself, felt more than heard: the pump strokes and motor rumble under everything, the paper leader’s hiss, and the wheeze of the mechanism taking up and letting go at the roll’s two ends. Remove it and this is a MIDI piano.',params:{
+      pumpLevel:{v:0.16,min:0,max:0.6,step:0.01,label:'pump & motor'},
+      hissLevel:{v:0.09,min:0,max:0.4,step:0.01,label:'paper hiss'},
+      wheezeLevel:{v:0.5,min:0,max:1.2,step:0.01,label:'roll wheeze',doc:'the starting and stopping breath at the form’s edges'},
+    }},
+    room:{label:'room',doc:'Nancarrow’s studio in Mexico City was a small concrete room, close to dry. The send is deliberately mean.',params:{
+      send:{v:0.09,min:0,max:0.4,step:0.01,label:'room return'},
+      len:{v:0.9,min:0.2,max:2.5,step:0.05,unit:'s',label:'room size'},
+    }},
+    master:{label:'master',doc:'A gentle shaper into a glue compressor, then a brick-wall limiter that holds the ceiling — at four voices and full FURIA the roll can put dozens of notes a second through here and it must not clip.',params:{
+      gain:{v:0.9,min:0.3,max:1.4,step:0.01,label:'out trim'},
+      drive:{v:0.12,min:0,max:1,step:0.01,label:'drive',doc:'waveshaper warmth only; the limiter does the loudness'},
+      limit:{v:-1.2,min:-8,max:0,step:0.1,unit:'dB',label:'limiter ceiling'},
+    }},
+  }
+};
+
+/* ---- OFFICINA bridge (identical in every machine) ------------------------
+   Builds TP (the runtime values the code reads) from TIMBRE defaults,
+   overlays the preset saved on this device, and — when embedded by
+   ../officina/?bench — serves the schema and accepts live edits over
+   postMessage. TIMBRE.touch, set later, pushes edits into a running graph. */
+const TP=(()=>{const o={};for(const g in TIMBRE.groups){o[g]={};const P=TIMBRE.groups[g].params;for(const p in P)o[g][p]=P[p].v;}return o;})();
+(function(){
+  const KEY='opvscvla.timbre.'+TIMBRE.id, qs=new URLSearchParams(location.search);
+  const set=(k,v)=>{const i=k.indexOf('.'),g=k.slice(0,i),p=k.slice(i+1);
+    if(TP[g]&&(p in TP[g])&&typeof v==='number'&&isFinite(v)){TP[g][p]=v;return true}return false};
+  const reset=()=>{for(const g in TIMBRE.groups){const P=TIMBRE.groups[g].params;for(const p in P)TP[g][p]=P[p].v}};
+  if(!qs.has('factory')){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(o&&o.v)for(const k in o.v)set(k,o.v[k]);}catch(e){}}
+  if(!qs.has('bench'))return;
+  const snap=()=>{const v={};for(const g in TP)for(const p in TP[g])v[g+'.'+p]=TP[g][p];return v};
+  const post=m=>{try{parent.postMessage(Object.assign({officina:1,id:TIMBRE.id},m),'*')}catch(e){}};
+  const hello=()=>post({op:'schema',schema:{id:TIMBRE.id,title:TIMBRE.title,doc:TIMBRE.doc,groups:TIMBRE.groups},values:snap()});
+  addEventListener('message',ev=>{const m=ev.data;if(!m||m.officina!==1||m.id!==TIMBRE.id)return;
+    if(m.op==='set'){if(set(m.path,m.value)&&TIMBRE.touch)TIMBRE.touch(m.path)}
+    else if(m.op==='bulk'){reset();for(const k in m.values)set(k,m.values[k]);if(TIMBRE.touch)TIMBRE.touch(null)}
+    else if(m.op==='demo'){if(TIMBRE.demo)TIMBRE.demo(m.group)}
+    else if(m.op==='hello')hello()});
+  hello();
+})();
+
+/* ------------------------------- audio ---------------------------------- */
+const SR=44100;
+const CAP=40;                       // hard polyphony cap, oldest-quietest stolen
+
+// one-pole lowpass over a whole buffer (used while baking, never per note)
+function lp1(buf,cutHz,sr){
+  const rc=1/(2*Math.PI*Math.max(20,cutHz)), dt=1/sr, a=dt/(rc+dt);
+  let y=0; const o=new Float32Array(buf.length);
+  for(let i=0;i<buf.length;i++){y+=a*(buf[i]-y);o[i]=y;}
+  return o;
+}
+/* ---- baked, seeded buffers ---------------------------------------------
+   No Math.random() anywhere in the signal path: the hammer noise, the
+   machine bed and the room impulse are all baked from fixed seeds, so the
+   realtime graph and the offline render are the same sound. */
+// Everything is baked to plain Float32Arrays, not straight to AudioBuffers,
+// because the offline cut sums the whole roll in JS before it touches the
+// graph (see renderMix). toBuf wraps one for the live path.
+function toBuf(ctx,chans){
+  const b=ctx.createBuffer(chans.length,chans[0].length,SR);
+  for(let c=0;c<chans.length;c++) b.getChannelData(c).set(chans[c]);
+  return b;
+}
+// pump strokes + motor rumble, a seamless 4-second loop
+function bakeBed(){
+  const rng=mulberry32(0x50554d50>>>0), n=4*SR;
+  const pump=new Float32Array(n);
+  const noise=new Float32Array(n);
+  for(let i=0;i<n;i++) noise[i]=rng()*2-1;
+  const low=lp1(noise,120,SR);
+  let mph=0;
+  for(let i=0;i<n;i++){
+    const t=i/SR;
+    const stroke=0.55+0.45*Math.sin(2*Math.PI*2.6*t);           // 2.6 Hz, the pedal pump
+    mph+=2*Math.PI*(46+1.4*Math.sin(2*Math.PI*0.37*t))/SR;      // motor, with wow
+    pump[i]=low[i]*7.5*stroke+Math.sin(mph)*0.10*(0.8+0.2*stroke);
+  }
+  const hiss=new Float32Array(n);
+  const hlow=lp1(noise,1400,SR), hvlow=lp1(noise,300,SR);
+  for(let i=0;i<n;i++) hiss[i]=(hlow[i]-hvlow[i])*2.6*(0.7+0.3*Math.sin(2*Math.PI*0.21*i/SR));
+  // the mechanism taking up, and letting go
+  const mk=(sec,rise)=>{
+    const m=Math.floor(sec*SR), d=new Float32Array(m);
+    const nz=new Float32Array(m); for(let i=0;i<m;i++) nz[i]=rng()*2-1;
+    const band=lp1(nz,2200,SR), sub=lp1(nz,240,SR);
+    let ph=0;
+    for(let i=0;i<m;i++){
+      const u=i/m, e=rise?Math.pow(u,1.6)*Math.pow(1-u,0.35)*3.1:Math.pow(1-u,1.9);
+      const f=rise?180+520*u:640-500*u;
+      ph+=2*Math.PI*f/SR;
+      d[i]=((band[i]-sub[i])*2.2+Math.sin(ph)*0.16)*e*0.55;
+    }
+    return d;
+  };
+  return {pump,hiss,wIn:mk(1.3,true),wOut:mk(1.9,false)};
+}
+const BED=bakeBed();                       // seeded once; identical everywhere
+function bakeRoom(ctx,sec){
+  const rng=mulberry32(0x524f4f4d), len=Math.max(1,Math.floor(sec*SR));
+  const ch=[new Float32Array(len),new Float32Array(len)];
+  for(let c=0;c<2;c++){const d=ch[c];let lp=0;
+    for(let i=0;i<len;i++){const e=Math.pow(1-i/len,2.8);lp+=0.3*((rng()*2-1)-lp);d[i]=lp*e*1.4;}}
+  return toBuf(ctx,ch);
+}
+// the pump / hiss level curve, evaluated identically by the live graph's
+// AudioParam ramps and by the JS mix
+function bedEnv(t,pts){
+  if(t<=pts[0][0]) return pts[0][1];
+  for(let i=1;i<pts.length;i++){
+    if(t<=pts[i][0]){
+      const a=pts[i-1], b=pts[i];
+      return b[0]>a[0]?a[1]*Math.pow(b[1]/a[1],(t-a[0])/(b[0]-a[0])):b[1];
+    }
+  }
+  return pts[pts.length-1][1];
+}
+function bedPoints(S){
+  const pv=Math.max(0.0002,TP.machine.pumpLevel), hv=Math.max(0.0002,TP.machine.hissLevel);
+  return {
+    pump:[[0,0.0001],[1.1,pv],[Math.max(1.2,S.D-2.0),pv],[Math.max(1.3,S.D-0.25),0.0001]],
+    hiss:[[0,0.0001],[0.8,hv],[Math.max(0.9,S.D-2.0),hv],[Math.max(1.0,S.D-0.4),0.0001]],
+  };
+}
+function shaperCurve(amount){
+  const n=1024,c=new Float32Array(n),k=amount*16+0.0001,norm=Math.tanh(k);
+  for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x)/norm;}
+  return c;
+}
+
+/* ---- the graph: voices + the machine bed -> shaper -> comp -> limiter --- */
+function buildGraph(ctx){
+  const G={ctx};
+  G.bus=ctx.createGain();  G.bus.gain.value=TP.string.level;
+  G.bed=ctx.createGain();  G.bed.gain.value=1;
+  G.dry=ctx.createGain();  G.dry.gain.value=1;
+  G.shaper=ctx.createWaveShaper(); G.shaper.curve=shaperCurve(TP.master.drive); G.shaper.oversample='2x';
+  G.comp=ctx.createDynamicsCompressor();
+  G.comp.threshold.value=-15; G.comp.ratio.value=2.6; G.comp.knee.value=8;
+  G.comp.attack.value=0.004; G.comp.release.value=0.16;
+  G.master=ctx.createGain(); G.master.gain.value=1;
+  G.lim=ctx.createDynamicsCompressor();
+  G.lim.threshold.value=TP.master.limit; G.lim.knee.value=0; G.lim.ratio.value=20;
+  G.lim.attack.value=0.002; G.lim.release.value=0.11;
+  G.out=ctx.createGain(); G.out.gain.value=TP.master.gain;
+  G.bus.connect(G.dry).connect(G.shaper).connect(G.comp).connect(G.master);
+  G.master.connect(G.lim).connect(G.out).connect(ctx.destination);
+  G.verb=ctx.createConvolver(); G.verb.buffer=bakeRoom(ctx,TP.room.len);
+  G.wet=ctx.createGain(); G.wet.gain.value=TP.room.send;
+  G.bus.connect(G.verb).connect(G.wet).connect(G.master);
+  G.bed.connect(G.master);
+  G.pumpG=ctx.createGain(); G.pumpG.gain.value=TP.machine.pumpLevel;
+  G.hissG=ctx.createGain(); G.hissG.gain.value=TP.machine.hissLevel;
+  G.pumpG.connect(G.bed); G.hissG.connect(G.bed);
+  G.KIT=new Map(); G.ABUF=new Map(); G.act=[];
+  return G;
+}
+// the pneumatic bed under the whole roll, plus the wheeze at each edge
+function wheeze(ctx,G,f32,when){
+  const s=ctx.createBufferSource(); s.buffer=toBuf(ctx,[f32]);
+  const g=ctx.createGain(); g.gain.value=TP.machine.wheezeLevel*0.5;
+  s.connect(g).connect(G.bed); s.start(when);
+  return s;
+}
+// the pump winding down at the roll's end — rescheduled if the piece is retimed
+function bedTail(ctx,G,t0,S){
+  const P=bedPoints(S);
+  G.pumpG.gain.setValueAtTime(P.pump[2][1],t0+P.pump[2][0]);
+  G.pumpG.gain.exponentialRampToValueAtTime(P.pump[3][1],t0+P.pump[3][0]);
+  G.hissG.gain.setValueAtTime(P.hiss[2][1],t0+P.hiss[2][0]);
+  G.hissG.gain.exponentialRampToValueAtTime(P.hiss[3][1],t0+P.hiss[3][0]);
+  try{G.wOut&&G.wOut.stop();}catch(e){}
+  G.wOut=wheeze(ctx,G,BED.wOut,t0+S.PRE_END);
+}
+function startBed(ctx,G,t0,S){
+  const P=bedPoints(S);
+  const p=ctx.createBufferSource(); p.buffer=toBuf(ctx,[BED.pump]); p.loop=true;
+  const h=ctx.createBufferSource(); h.buffer=toBuf(ctx,[BED.hiss]); h.loop=true;
+  p.connect(G.pumpG); h.connect(G.hissG);
+  G.pumpG.gain.setValueAtTime(P.pump[0][1],t0);
+  G.pumpG.gain.exponentialRampToValueAtTime(P.pump[1][1],t0+P.pump[1][0]);
+  G.hissG.gain.setValueAtTime(P.hiss[0][1],t0);
+  G.hissG.gain.exponentialRampToValueAtTime(P.hiss[1][1],t0+P.hiss[1][0]);
+  p.start(t0); h.start(t0);
+  wheeze(ctx,G,BED.wIn,t0+0.05);
+  bedTail(ctx,G,t0,S);
+  G.bedNodes=[p,h];
+}
+
+/* ---- the piano voice ----------------------------------------------------
+   One struck note = additive inharmonic partials on exponential decays
+   (DIAMOND's struck-voice school), a two-stage bloom-and-tail on the
+   fundamental, a detuned unison pair in the bass, and the hammer — all of it
+   BAKED in JS into one mono buffer per (key, velocity tier), then played back
+   at rate 1.0. Two reasons, both load-bearing:
+
+     · determinism. Chromium's OscillatorNode is reproducible only to the last
+       float32 bit (its vectorised path rounds differently between renders), so
+       a graph of live oscillators cannot cut the same WAV twice. Baked buffers
+       played at rate 1.0 are bit-exact, and the house rule is that a cut WAV
+       reproduces exactly.
+     · cost. This machine's worst case is dozens of notes a second across four
+       voices. An OfflineAudioContext pays per node per render quantum, so
+       fifteen nodes a note made a full-FURIA cut take minutes; two nodes a
+       note — one buffer source, one gain — makes it seconds.
+
+   The kit is a function of TIMBRE and the pitch alone, never of the schedule,
+   so the live scheduler still spawns freely and FURIA/TEMPO still re-vibe into
+   a running roll. Voicing edits re-bake it, which is why string/hammer edits
+   land on the notes struck next. */
+const STRIKE=0.13;                         // hammer strike point, as a fraction
+const TIERV=[0.52,0.88];                   // the two velocities the kit is baked at
+const tierOf=v=>v>=0.68?1:0;
+function partialsFor(midi){                // the treble simply has fewer
+  const base=Math.round(TP.string.partialCount);
+  if(midi>96) return Math.max(1,Math.min(base,3));
+  if(midi>84) return Math.max(1,Math.min(base,4));
+  if(midi>72) return Math.max(1,Math.min(base,5));
+  return Math.max(1,base);
+}
+function bakeNote(midi,tier){
+  const S=TP.string, H=TP.hammer, tack=H.tack, vel=TIERV[tier], f0=mtof(midi);
+  const np=partialsFor(midi);
+  const Bc=S.inharmB*Math.pow(2,(midi-48)/14);          // stiffness rises upward
+  const tilt=Math.max(0.35,S.brightTilt-tack*0.45);     // tack tilts the balance up
+  const reg=Math.min(2.0,Math.pow(2,-(midi-60)/30));    // the treble dies faster
+  const tail=Math.max(0.12,Math.min(4.0,S.decayTail*reg*(1-0.32*tack)));
+  const n=Math.ceil((tail+0.05)*SR);
+  const d=new Float32Array(n);
+  const norm=Math.abs(Math.sin(Math.PI*STRIKE));
+  for(let k=1;k<=np;k++){
+    const f=k*f0*Math.sqrt(1+Bc*k*k);
+    if(f>SR*0.45) break;
+    let a=Math.pow(k,-tilt)*Math.abs(Math.sin(k*Math.PI*STRIKE))/norm;
+    a*=Math.pow(vel,1+(k-1)*0.3)*0.34;
+    if(a<0.0006) continue;
+    const dec=k===1?tail:Math.max(0.06,tail*Math.pow(k,-0.62));
+    const tauS=dec/4.6, tauF=Math.max(0.005,Math.min(S.decayFast,dec*0.5));
+    const w=2*Math.PI*f/SR;
+    // the bass is multi-strung: a second string a hair sharp, beating slowly
+    const pair=(k===1&&midi<52&&S.unisonDetune>0);
+    const w2=pair?w*Math.pow(2,S.unisonDetune/1200):0;
+    for(let i=0;i<n;i++){
+      const t=i/SR;
+      // two-stage on the fundamental (bloom then tail), one stage above it
+      const env=(k===1?(0.62*Math.exp(-t/tauF)+0.38*Math.exp(-t/tauS)):Math.exp(-t/tauS))
+                *(1-Math.exp(-t/0.0012));
+      d[i]+=(pair?(Math.sin(w*i)+Math.sin(w2*i))*0.5:Math.sin(w*i))*a*env;
+    }
+  }
+  // the hammer: band-limited noise tracking the pitch, plus the action click
+  const rng=mulberry32((0x48414d00^(midi*2654435761)^(tier*7919))>>>0);
+  const hm=Math.min(n,Math.max(64,Math.floor(H.thumpMs/1000*SR*2.4)));
+  const nz=new Float32Array(hm);
+  for(let i=0;i<hm;i++) nz[i]=rng()*2-1;
+  const hi=lp1(nz,clamp(f0*3.4,140,9000)*(1+1.2*tack),SR), lo=lp1(nz,clamp(f0*0.7,50,2400),SR);
+  const tau=(H.thumpMs/1000)*(1-0.45*tack), amp=vel*H.thumpLevel*(0.7+1.3*tack);
+  for(let i=0;i<hm;i++){
+    const t=i/SR;
+    d[i]+=(hi[i]-lo[i])*3.0*amp*Math.exp(-t/tau);
+    if(t<0.0022) d[i]+=(rng()*2-1)*H.clickLevel*vel*0.5*Math.exp(-t/0.0009);
+  }
+  return d;
+}
+// bake every (key, tier) this pressing actually strikes — nothing more
+function bakeKit(evs,into){
+  const kit=into||new Map();
+  for(const e of evs){
+    const key=e.m*2+tierOf(e.v);
+    if(!kit.has(key)) kit.set(key,bakeNote(e.m,tierOf(e.v)));
+  }
+  return kit;
+}
+/* One set of striking rules — the polyphony cap, the oldest-quietest steal and
+   the damper — over an abstract sink. `G.spawn` is the live graph in playback
+   and a plain record list in the cut, so the two paths cannot drift apart. */
+function strike(G,when,e){
+  const act=G.act;
+  for(let i=act.length-1;i>=0;i--) if(act[i].end<=when) act.splice(i,1);
+  if(act.length>=CAP){                                  // steal oldest-quietest
+    let q=0;
+    for(let i=1;i<act.length;i++)
+      if(act[i].v<act[q].v||(act[i].v===act[q].v&&act[i].on<act[q].on)) q=i;
+    try{ act[q].h.cut(when); }catch(err){}
+    act.splice(q,1);
+  }
+  const tier=tierOf(e.v), key=e.m*2+tier;
+  let buf=G.KIT.get(key);
+  if(!buf){ buf=bakeNote(e.m,tier); G.KIT.set(key,buf); }
+  const a=e.v/TIERV[tier];
+  let end=when+buf.length/SR, relT=null;
+  // the damper stops the note at its written length — except up top, where a
+  // real piano has no dampers and the strings are simply left to ring
+  const rel=TP.damper.releaseMs/1000;
+  if(e.m<TP.damper.undampedFromMidi){
+    const r=when+Math.max(0.04,e.d);
+    if(r<end){ relT=r; end=Math.min(end,r+rel+0.01); }
+  }
+  const h=G.spawn(when,key,buf,a,relT,rel,end);
+  act.push({end,v:e.v,on:when,h});
+}
+// the live sink: one buffer source + one gain per note
+function liveSink(ctx,G){
+  return (when,key,buf,a,relT,rel,end)=>{
+    let ab=G.ABUF.get(key);
+    if(!ab){ ab=toBuf(ctx,[buf]); G.ABUF.set(key,ab); }
+    const g=ctx.createGain(); g.gain.value=a; g.connect(G.bus);
+    const src=ctx.createBufferSource(); src.buffer=ab; src.connect(g);
+    src.start(when);
+    if(relT!=null){
+      g.gain.setValueAtTime(a,relT);
+      g.gain.linearRampToValueAtTime(0,relT+rel);
+    }
+    src.stop(end);
+    return {cut(t){
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(a,t);
+      g.gain.linearRampToValueAtTime(0,t+0.035);
+      src.stop(Math.min(end,t+0.045));
+    }};
+  };
+}
+
+/* -------------------------- realtime transport --------------------------- */
+let RT=null, SCORE=null;
+function score(){ if(!SCORE) SCORE=solve(st); return SCORE; }
+function invalidate(){ SCORE=null; rollDirty=true; needsDraw=true; }
+
+function play(){
+  if(st.playing) return;
+  const S=score();
+  const ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:SR});
+  __iosAudio(ctx);
+  if(ctx.state!=='running') ctx.resume().catch(()=>{});
+  const G=buildGraph(ctx);
+  G.spawn=liveSink(ctx,G);
+  bakeKit(S.evs,G.KIT);                  // bake before the clock starts, not during
+  RT={ctx,G,S,idx:0,t0:ctx.currentTime+0.15,timer:0};
+  startBed(ctx,G,RT.t0,S);
+  st.playing=true; st.paused=false;
+  RT.timer=setInterval(tick,40); tick();
+  $('pick').textContent='Stop'; $('pick').classList.add('on');
+  $('pause').disabled=false; $('pause').textContent='Pause'; $('pause').classList.remove('on');
+  __mediaSessionInit(); __mediaSessionUpdate(); __silStart();
+  needsDraw=true;
+}
+function tick(){
+  if(!RT||st.paused) return;
+  const now=RT.ctx.currentTime, ahead=now+0.35, S=RT.S;
+  while(RT.idx<S.evs.length){
+    const e=S.evs[RT.idx], when=RT.t0+e.t;
+    if(when>ahead) break;
+    strike(RT.G,Math.max(when,now+0.002),e);
+    RT.idx++;
+  }
+  if(now-RT.t0>S.D) stop();
+}
+function stop(){
+  if(!RT) return;
+  clearInterval(RT.timer);
+  const g=RT.G.out.gain, ct=RT.ctx.currentTime;
+  try{g.cancelScheduledValues(ct);g.setValueAtTime(g.value,ct);g.linearRampToValueAtTime(0,ct+0.22);}catch(e){}
+  const c=RT.ctx; setTimeout(()=>{try{c.close();}catch(e){}},400);
+  RT=null; st.playing=false; st.paused=false;
+  $('pick').textContent='Play'; $('pick').classList.remove('on');
+  $('pause').disabled=true; $('pause').textContent='Pause'; $('pause').classList.remove('on');
+  __mediaSessionUpdate(); __silStop(); needsDraw=true;
+}
+function togglePause(){
+  if(!RT||!st.playing) return;
+  if(st.paused){st.paused=false;RT.ctx.resume();$('pause').textContent='Pause';$('pause').classList.remove('on');}
+  else{st.paused=true;RT.ctx.suspend();$('pause').textContent='Resume';$('pause').classList.add('on');}
+  __mediaSessionUpdate(); needsDraw=true;
+}
+// CANON / VOCES / APEX / MATERIA / SEED are one solved object — a change
+// there is a new solution, so the roll is re-punched and the piece restarts.
+function regen(){ invalidate(); if(RT){stop();play();} }
+// TEMPO and FURIA do not move the solution's shape: TEMPO scales the whole
+// schedule linearly (the convergence keeps its place in the piece) and FURIA
+// only adds or removes elaborations on an unchanged skeleton. Both re-vibe
+// into the running roll from ac.currentTime, no restart.
+function revibe(){
+  if(!RT){invalidate();return;}
+  const oldD=RT.S.D, pos=RT.ctx.currentTime-RT.t0;
+  invalidate();
+  const S=score();
+  const frac=oldD>0?clamp(pos/oldD,0,1):0;
+  RT.S=S; RT.t0=RT.ctx.currentTime-frac*S.D;
+  const cutoff=RT.ctx.currentTime+0.35-RT.t0;
+  let i=0; while(i<S.evs.length&&S.evs[i].t<=cutoff) i++;
+  RT.idx=i;
+  bedTail(RT.ctx,RT.G,RT.t0,S);          // the wind-down moves with the piece
+  drawIdx=0; needsDraw=true;
+}
+
+/* ------------------------------ cut · WAV --------------------------------
+   The cut sums the whole roll — every note and the machine bed — in JS, then
+   plays that ONE buffer through the same master chain offline. Not an
+   optimisation: Chromium mixes a node's simultaneous input connections in an
+   order that varies between renders, and float addition is not associative,
+   so a graph with dozens of notes summing into one bus cuts a WAV that
+   differs in its last bit from render to render. Summing here instead makes
+   the cut bit-exact, which is the house rule — the same synthesis, the same
+   striking rules (strike() above), the same master chain. */
+function renderMix(S){
+  const n=Math.ceil((S.D+0.4)*SR), M=new Float32Array(n);
+  const recs=[];
+  const G={KIT:bakeKit(S.evs),act:[],
+    spawn:(when,key,buf,a,relT,rel,end)=>{
+      const r={when,buf,a,relT,rel,end}; recs.push(r);
+      return {cut(t){ r.cutT=t; r.end=Math.min(r.end,t+0.045); }};
+    }};
+  for(const e of S.evs) strike(G,e.t,e);
+  for(const r of recs){
+    const off=Math.round(r.when*SR);
+    const last=Math.min(r.buf.length,Math.max(0,Math.round((r.end-r.when)*SR)));
+    const relS=r.relT==null?-1:Math.round((r.relT-r.when)*SR), relN=Math.max(1,Math.round(r.rel*SR));
+    const cutS=r.cutT==null?-1:Math.round((r.cutT-r.when)*SR), cutN=Math.max(1,Math.round(0.035*SR));
+    for(let i=0;i<last;i++){
+      const j=off+i; if(j<0) continue; if(j>=n) break;
+      let g=r.a;
+      if(relS>=0&&i>relS) g*=Math.max(0,1-(i-relS)/relN);
+      if(cutS>=0&&i>cutS) g*=Math.max(0,1-(i-cutS)/cutN);
+      if(g<=0) break;
+      M[j]+=r.buf[i]*g;
+    }
+  }
+  // the pneumatic bed, on the same curve the live graph ramps
+  const P=bedPoints(S), wl=TP.machine.wheezeLevel*0.5;
+  for(let j=0;j<n;j++){
+    const t=j/SR;
+    M[j]+=BED.pump[j%BED.pump.length]*bedEnv(t,P.pump)
+        + BED.hiss[j%BED.hiss.length]*bedEnv(t,P.hiss);
+  }
+  const lay=(f32,at)=>{ const off=Math.round(at*SR);
+    for(let i=0;i<f32.length;i++){ const j=off+i; if(j>=0&&j<n) M[j]+=f32[i]*wl; } };
+  lay(BED.wIn,0.05); lay(BED.wOut,S.PRE_END);
+  return M;
+}
+function renderOffline(S){
+  const M=renderMix(S);
+  const oc=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,M.length,SR);
+  const G=buildGraph(oc);
+  G.bed.disconnect();                      // the bed is already in the mix
+  const src=oc.createBufferSource(); src.buffer=toBuf(oc,[M]);
+  src.connect(G.bus);                      // one connection per stage from here
+  src.start(0);
+  return oc.startRendering();
+}
+function encodeWav(L,R,sr){
+  const n=L.length,buf=new ArrayBuffer(44+n*4),d=new DataView(buf);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i));};
+  ws(0,'RIFF');d.setUint32(4,36+n*4,true);ws(8,'WAVE');ws(12,'fmt ');
+  d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,2,true);
+  d.setUint32(24,sr,true);d.setUint32(28,sr*4,true);d.setUint16(32,4,true);d.setUint16(34,16,true);
+  ws(36,'data');d.setUint32(40,n*4,true);
+  let o=44;for(let i=0;i<n;i++){d.setInt16(o,clamp(L[i],-1,1)*32767,true);o+=2;d.setInt16(o,clamp(R[i],-1,1)*32767,true);o+=2;}
+  return new Blob([buf],{type:'audio/wav'});
+}
+async function cut(){
+  const btn=$('cut'),note=$('cutnote');btn.disabled=true;note.textContent='punching the roll…';
+  try{
+    const S=score();
+    const rb=await renderOffline(S);
+    const L=rb.getChannelData(0), R=rb.getChannelData(1);
+    let peak=0; for(let i=0;i<L.length;i++){const a=Math.abs(L[i]);if(a>peak)peak=a;const b=Math.abs(R[i]);if(b>peak)peak=b;}
+    const blob=encodeWav(L,R,SR);
+    saveWav(blob,'pianola_'+st.canon+'_'+st.materia+'_apex'+st.apex+'_'+(st.seed>>>0).toString(36)+'.wav');
+    note.textContent='cut · '+S.RS.label+' · '+Math.round(S.D)+'s · peak '+(20*Math.log10(Math.max(1e-6,peak))).toFixed(1)+' dBFS';
+  }catch(e){note.textContent='render failed — '+e.message;}
+  btn.disabled=false;
+}
+
+/* ------------------------------- canvas ---------------------------------
+   The roll IS the score. A paper roll scrolls past a fixed tracker bar:
+   pitch across, time down, every note a punched slot, one colour per canon
+   voice — so the same constellation appears at different vertical stretches,
+   which is the law made visible. The convergence line is inked across the
+   paper before the music reaches it. Below the tracker bar a keyboard strip
+   flashes on strike (the ghost pianist), and a ruler maps the whole piece,
+   drawing Canon X's two tempo curves crossing.
+
+   The punched roll is static per pressing: it is drawn ONCE into an
+   offscreen layer and the visible slice is blitted each frame — scrolling
+   never repaints a punch. Under prefers-reduced-motion the layer is built at
+   whole-piece scale instead and nothing scrolls; a tick marks the position. */
+const cv=$('cv'),cx=cv.getContext('2d');
+const CW=cv.width,CH=cv.height;
+const RX0=54,RX1=812,RW=RX1-RX0;           // the paper
+const LX0=820,LX1=CW-12;                   // the right margin lane
+const ROLL_TOP=10,TRACK_Y=424;             // viewport above the tracker bar
+const KB_Y=430,KB_H=48;
+const RULE_Y=488,RULE_H=64;
+const VC=['#e8dcc0','#c0503a','#c9a24a','#7d97a6'];
+const BLACK=[1,3,6,8,10];
+const mx=m=>RX0+((m-MIDI_LO)/(MIDI_HI-MIDI_LO))*RW;
+
+let roll=null, rollPPS=1, rollH=0, rollDirty=true, needsDraw=true;
+let drawIdx=0, flash=new Float32Array(128);
+
+/* Time runs UP the layer while scrolling — the paper travels down past the
+   tracker bar, so what is above the bar is still to come — and DOWN in the
+   reduced-motion map, which is read like a page. One layer, one mapping. */
+function buildRoll(){
+  const S=score();
+  rollPPS=RM?((TRACK_Y-ROLL_TOP)/S.D):Math.min(34,5000/Math.max(1,S.D));
+  rollH=Math.ceil(S.D*rollPPS)+2;
+  const yOf=RM?(t=>t*rollPPS):(t=>rollH-t*rollPPS);
+  const c=document.createElement('canvas'); c.width=RW; c.height=rollH;
+  const g=c.getContext('2d');
+  g.fillStyle='#221a12'; g.fillRect(0,0,RW,rollH);
+  // the paper: faint vertical tracker channels, one per key
+  for(let m=MIDI_LO;m<=MIDI_HI;m++){
+    const black=BLACK.includes(((m%12)+12)%12);
+    g.fillStyle=black?'rgba(201,162,74,.045)':'rgba(232,220,192,.05)';
+    g.fillRect(mx(m)-RX0-3,0,6,rollH);
+    if(((m%12)+12)%12===0){ g.fillStyle='rgba(232,220,192,.10)'; g.fillRect(mx(m)-RX0-0.5,0,1,rollH); }
+  }
+  // each voice's entry, ruled across the paper
+  S.starts.forEach((t,i)=>{
+    const y=yOf(t);
+    g.strokeStyle=VC[i%VC.length]; g.globalAlpha=.22; g.lineWidth=1;
+    g.beginPath(); g.moveTo(0,y); g.lineTo(RW,y); g.stroke(); g.globalAlpha=1;
+  });
+  // the punches — the same constellation per voice, at different stretches
+  for(const e of S.evs){
+    const h=Math.max(RM?1.2:2.4,e.d*rollPPS), x=mx(e.m)-RX0;
+    const y=RM?yOf(e.t):yOf(e.t)-h;
+    g.fillStyle=VC[e.vi%VC.length];
+    g.globalAlpha=e.k==='note'?0.95:(e.k==='gliss'?0.5:0.7);
+    g.fillRect(x-2.6,y,5.2,h);
+    g.globalAlpha=1;
+  }
+  // the convergence line, inked before the music reaches it
+  const cy=yOf(S.tc);
+  g.strokeStyle='#c0503a'; g.lineWidth=1.6; g.setLineDash([7,5]);
+  g.beginPath(); g.moveTo(0,cy); g.lineTo(RW,cy); g.stroke(); g.setLineDash([]);
+  g.fillStyle='#c0503a'; g.font='500 9px "IBM Plex Mono",monospace'; g.textAlign='left';
+  g.textBaseline='bottom'; g.fillText('CONVERGENCE',4,cy-3);
+  roll=c; rollDirty=false;
+}
+
+function drawKeyboard(){
+  cx.fillStyle='#0c0906'; cx.fillRect(RX0-4,KB_Y,RW+8,KB_H);
+  const kw=RW/(MIDI_HI-MIDI_LO+1);
+  for(let m=MIDI_LO;m<=MIDI_HI;m++){
+    const black=BLACK.includes(((m%12)+12)%12);
+    const x=mx(m)-kw/2, h=black?KB_H*0.62:KB_H;
+    const f=flash[m];
+    if(f>0){
+      const a=clamp(f,0,1);
+      cx.fillStyle=black?'rgba(192,80,58,'+(0.35+0.6*a)+')':'rgba(232,220,192,'+(0.4+0.6*a)+')';
+    }else cx.fillStyle=black?'#191308':'#3a3226';
+    cx.fillRect(x+0.4,KB_Y,kw-0.8,h);
+  }
+  cx.fillStyle='rgba(201,162,74,.45)'; cx.fillRect(RX0-4,KB_Y+KB_H,RW+8,1);
+}
+function drawRuler(S,pos){
+  const w=RX1-RX0;
+  cx.fillStyle='#0c0906'; cx.fillRect(RX0-4,RULE_Y,w+8,RULE_H);
+  cx.strokeStyle='rgba(201,162,74,.25)'; cx.lineWidth=1;
+  cx.strokeRect(RX0-3.5,RULE_Y+.5,w+7,RULE_H-1);
+  // one lane per voice: where it sounds
+  const n=S.RS.n, lh=(RULE_H-14)/n;
+  for(let i=0;i<n;i++){
+    const y=RULE_Y+7+i*lh;
+    const a=RX0+(S.starts[i]/S.D)*w, b=RX0+(S.ends[i]/S.D)*w;
+    cx.fillStyle=VC[i%VC.length]; cx.globalAlpha=.30;
+    cx.fillRect(a,y,Math.max(2,b-a),lh-3); cx.globalAlpha=1;
+    if(S.RS.x){                    // the two tempo curves, crossing at the apex
+      const L=Math.log(XK);
+      cx.strokeStyle=VC[i%VC.length]; cx.lineWidth=1.3; cx.beginPath();
+      for(let k=0;k<=48;k++){
+        const u=k/48, t=S.starts[i]+S.Tf[i](u*S.B);
+        const lr=Math.log(xRate(u,S.uStar,i===0))/L;          // −1 … +1
+        const px=RX0+(t/S.D)*w, py=RULE_Y+RULE_H-7-((lr+1)/2)*(RULE_H-14);
+        k?cx.lineTo(px,py):cx.moveTo(px,py);
+      }
+      cx.stroke();
+    }
+  }
+  const cxp=RX0+(S.tc/S.D)*w;
+  cx.strokeStyle='#c0503a'; cx.lineWidth=1.6;
+  cx.beginPath(); cx.moveTo(cxp,RULE_Y+2); cx.lineTo(cxp,RULE_Y+RULE_H-2); cx.stroke();
+  if(pos!=null){
+    const px=RX0+clamp(pos/S.D,0,1)*w;
+    cx.strokeStyle='#e8dcc0'; cx.lineWidth=1;
+    cx.beginPath(); cx.moveTo(px,RULE_Y); cx.lineTo(px,RULE_Y+RULE_H); cx.stroke();
+  }
+}
+function draw(){
+  const S=score();
+  if(rollDirty||!roll) buildRoll();
+  const playing=!!RT&&st.playing;
+  const pos=playing?clamp(RT.ctx.currentTime-RT.t0,0,S.D):null;
+
+  cx.fillStyle='#100c07'; cx.fillRect(0,0,CW,CH);
+
+  // the paper, scrolling past the tracker bar (or held still, reduced-motion)
+  const view=TRACK_Y-ROLL_TOP;
+  if(RM){
+    cx.drawImage(roll,0,0,RW,rollH,RX0,ROLL_TOP,RW,view);
+    if(pos!=null){
+      const y=ROLL_TOP+(pos/S.D)*view;
+      cx.strokeStyle='rgba(232,220,192,.75)'; cx.lineWidth=1.4;
+      cx.beginPath(); cx.moveTo(RX0,y); cx.lineTo(RX1,y); cx.stroke();
+    }
+  }else{
+    const t=pos==null?0:pos;
+    let sy=rollH-t*rollPPS-view, sh=view, dy=ROLL_TOP;
+    if(sy<0){ sh=view+sy; dy=ROLL_TOP-sy; sy=0; }
+    if(sy+sh>rollH) sh=rollH-sy;
+    if(sh>0) cx.drawImage(roll,0,sy,RW,sh,RX0,dy,RW,sh);
+  }
+  // the tracker bar
+  cx.fillStyle='rgba(201,162,74,.85)'; cx.fillRect(RX0-6,TRACK_Y-2,RW+12,3);
+  cx.fillStyle='rgba(201,162,74,.22)'; cx.fillRect(RX0-6,TRACK_Y-6,RW+12,4);
+
+  // keys flash on strike — advance the draw index over the event list
+  const dt=1/40;
+  for(let m=MIDI_LO;m<=MIDI_HI;m++) if(flash[m]>0) flash[m]=Math.max(0,flash[m]-dt*4.5);
+  if(pos!=null){
+    if(drawIdx>0&&S.evs[drawIdx-1]&&S.evs[drawIdx-1].t>pos) drawIdx=0;
+    while(drawIdx<S.evs.length&&S.evs[drawIdx].t<=pos){ flash[S.evs[drawIdx].m]=1; drawIdx++; }
+  }else drawIdx=0;
+  drawKeyboard();
+  drawRuler(S,pos);
+
+  // the right margin: each voice's rate, then where the meeting falls
+  // (starts below the plate's own corner tags, which sit over the canvas)
+  const LY=ROLL_TOP+28;
+  cx.font='500 9px "IBM Plex Mono",monospace'; cx.textAlign='left'; cx.textBaseline='top';
+  cx.fillStyle='rgba(155,138,109,.9)';
+  cx.fillText('VOCES',LX0,LY);
+  for(let i=0;i<S.RS.n;i++){
+    const y=LY+16+i*16;
+    cx.fillStyle=VC[i%VC.length];
+    cx.fillRect(LX0,y+2,8,8);
+    cx.fillStyle='rgba(232,220,192,.85)';
+    cx.fillText(S.RS.x?(i===0?'accel':'decel'):('×'+S.RS.r[i].toFixed(3)),LX0+12,y);
+  }
+  cx.fillStyle='rgba(155,138,109,.9)';
+  cx.fillText('APEX '+st.apex,LX0,LY+22+S.RS.n*16);
+  cx.fillText('β* '+S.bStar+'/'+S.B,LX0,LY+36+S.RS.n*16);
+  cx.fillText(Math.round(S.D)+'s',LX0,LY+50+S.RS.n*16);
+
+  $('ratioTag').textContent=S.RS.label;
+  $('stTag').textContent=playing
+    ? (st.paused?'paused':(pos<PRE?'pre-roll':(pos<S.tc?'→ convergence · '+Math.max(0,S.tc-pos).toFixed(1)+'s':'after · '+Math.round(pos)+'s')))
+    : 'idle · '+Math.round(S.D)+'s';
+}
+function loopDraw(){
+  const playing=!!RT&&st.playing&&!st.paused;
+  if(playing||needsDraw){ draw(); if(!playing) needsDraw=false; }
+  setTimeout(()=>requestAnimationFrame(loopDraw),playing?(RM?120:33):220);
+}
+requestAnimationFrame(loopDraw);
+
+/* ------------------------------ controls --------------------------------- */
+function chipSel(container,items,current,onPick){
+  container.innerHTML='';
+  items.forEach(([val,label,sub])=>{
+    const b=document.createElement('button');b.dataset.v=String(val);
+    b.innerHTML=sub?(label+'<small>'+sub+'</small>'):label;
+    if(String(val)===String(current))b.classList.add('on');
+    b.onclick=()=>{if(b.disabled)return;
+      container.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');onPick(val);};
+    container.appendChild(b);
+  });
+}
+function syncVoces(){
+  const F=FAMILIES[st.canon];
+  st.voces=clamp(st.voces,F.vmin,F.vmax);
+  $('voces').querySelectorAll('button').forEach(b=>{
+    const v=+b.dataset.v;
+    b.disabled=(v<F.vmin||v>F.vmax);
+    b.classList.toggle('on',v===st.voces);
+  });
+}
+function syncReadouts(){
+  const F=FAMILIES[st.canon];
+  $('canonrd').textContent=F.label+' — '+F.note;
+  $('vocesrd').textContent=st.voces+(st.voces===1?' voice':' voices')+
+    (F.vmin===F.vmax?' · fixed by the family':'');
+  $('materiard').textContent=MATERIA[st.materia].label+' — '+MATERIA[st.materia].note;
+  $('apexrd').textContent=st.apex+' · '+(st.apex<=6?'unison bang, then divergence'
+    :st.apex>=94?'convergence at the end':(st.apex<45?'early meeting, a long tail'
+    :st.apex>55?'late meeting':'an arch — in and out'));
+  $('furiard').textContent=st.furia+' · '+(st.furia<12?'a pianist could play it'
+    :st.furia<40?'past the hands, quietly':st.furia<70?'octaves and clusters'
+    :st.furia<88?'repeated notes at machine rates':'glissando sheets');
+  $('tempord').textContent=st.tempo+' · base rate';
+}
+chipSel($('canon'),CANON_ORDER.map(k=>[k,FAMILIES[k].chip]),st.canon,v=>{
+  st.canon=v;syncVoces();syncReadouts();regen();writeHash();
+});
+chipSel($('voces'),[[2,'2'],[3,'3'],[4,'4']],st.voces,v=>{
+  st.voces=+v;syncReadouts();regen();writeHash();
+});
+chipSel($('materia'),MATERIA_ORDER.map(k=>[k,MATERIA[k].label]),st.materia,v=>{
+  st.materia=v;syncReadouts();regen();writeHash();
+});
+$('apex').addEventListener('input',e=>{st.apex=+e.target.value;syncReadouts();});
+$('apex').addEventListener('change',()=>{regen();writeHash();});
+$('furia').addEventListener('input',e=>{st.furia=+e.target.value;syncReadouts();});
+$('furia').addEventListener('change',()=>{revibe();writeHash();});
+$('tempo').addEventListener('input',e=>{st.tempo=+e.target.value;syncReadouts();});
+$('tempo').addEventListener('change',()=>{revibe();writeHash();});
+
+$('pick').addEventListener('click',()=>st.playing?stop():play());
+$('pause').addEventListener('click',togglePause);
+$('cut').addEventListener('click',cut);
+
+/* ---------------------- the hash IS the pressing ------------------------
+   #canon.seed36.voces.apex.materia.furia.tempo — full round-trip. */
+const MSHORT={boogie:'b',estudio:'e',ostinato:'o'};
+const MLONG={b:'boogie',e:'estudio',o:'ostinato'};
+function writeHash(){
+  try{history.replaceState(null,'','#'+[st.canon,(st.seed>>>0).toString(36),st.voces,
+    st.apex,MSHORT[st.materia],st.furia,st.tempo].join('.'));}catch(e){}
+}
+function readHash(){
+  const h=location.hash.slice(1); if(!h) return false;
+  const p=h.split('.'); if(p.length<7) return false;
+  if(FAMILIES[p[0]]) st.canon=p[0];
+  const sd=parseInt(p[1],36); if(Number.isFinite(sd)) st.seed=sd>>>0;
+  const vc=+p[2]; if(vc>=2&&vc<=4) st.voces=vc;
+  const ap=+p[3]; if(Number.isFinite(ap)) st.apex=clamp(ap|0,0,100);
+  if(MLONG[p[4]]) st.materia=MLONG[p[4]];
+  const fu=+p[5]; if(Number.isFinite(fu)) st.furia=clamp(fu|0,0,100);
+  const tp=+p[6]; if(Number.isFinite(tp)) st.tempo=clamp(tp|0,72,168);
+  return true;
+}
+function syncControls(){
+  $('apex').value=st.apex; $('furia').value=st.furia; $('tempo').value=st.tempo;
+  $('canon').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.canon));
+  $('materia').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.materia));
+  syncVoces(); syncReadouts();
+}
+function aliud(){                                    // r — a new subject, same law
+  st.seed=1+((Math.random()*1e9)|0);
+  writeHash(); regen(); if(!st.playing) play();
+}
+addEventListener('keydown',e=>{
+  const t=e.target&&e.target.tagName;
+  if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+  if(e.code==='Space'){e.preventDefault();$('pick').click();}
+  else if(e.key==='p'||e.key==='P')togglePause();
+  else if(e.key==='r'||e.key==='R'){e.preventDefault();aliud();}
+  else if(e.key==='c'||e.key==='C')$('cut').click();
+  else if(e.key>='1'&&e.key<='7'){
+    st.canon=CANON_ORDER[+e.key-1];syncControls();regen();writeHash();
+  }
+  else if(e.key==='v'||e.key==='V'){
+    const F=FAMILIES[st.canon];
+    st.voces=st.voces>=F.vmax?F.vmin:st.voces+1;
+    syncControls();regen();writeHash();
+  }
+  else if(e.key==='m'||e.key==='M'){
+    st.materia=MATERIA_ORDER[(MATERIA_ORDER.indexOf(st.materia)+1)%MATERIA_ORDER.length];
+    syncControls();regen();writeHash();
+  }
+  else if(e.key==='a'){st.apex=clamp(st.apex-5,0,100);syncControls();regen();writeHash();}
+  else if(e.key==='A'){st.apex=clamp(st.apex+5,0,100);syncControls();regen();writeHash();}
+});
+
+/* ---- OFFICINA live hook -------------------------------------------------
+   machine / room / master ride into the running graph. string / hammer /
+   damper are the note kit, so they are re-baked (debounced) and land on the
+   notes struck next — the ringing notes keep the voice they were struck with,
+   which is also what a real roll does. Nothing here can move an onset. */
+let __bakeT=0;
+TIMBRE.touch=path=>{
+  if(RT){
+    const G=RT.G, ct=RT.ctx.currentTime;
+    G.out.gain.setTargetAtTime(TP.master.gain,ct,.05);
+    G.lim.threshold.setTargetAtTime(TP.master.limit,ct,.05);
+    G.bus.gain.setTargetAtTime(TP.string.level,ct,.05);
+    G.wet.gain.setTargetAtTime(TP.room.send,ct,.06);
+    G.pumpG.gain.cancelScheduledValues(ct);
+    G.pumpG.gain.setTargetAtTime(TP.machine.pumpLevel,ct,.08);
+    G.hissG.gain.cancelScheduledValues(ct);
+    G.hissG.gain.setTargetAtTime(TP.machine.hissLevel,ct,.08);
+    if(path==null||path.indexOf('master.drive')===0) G.shaper.curve=shaperCurve(TP.master.drive);
+    if(path==null||path.indexOf('string.')===0||path.indexOf('hammer.')===0||path.indexOf('room.len')===0){
+      clearTimeout(__bakeT);
+      __bakeT=setTimeout(()=>{ if(!RT)return;
+        try{ RT.G.KIT=bakeKit(RT.S.evs); RT.G.ABUF=new Map();
+             RT.G.verb.buffer=bakeRoom(RT.ctx,TP.room.len); }catch(e){} },300);
+    }
+  }
+  needsDraw=true;
+};
+/* ► HEAR — a short figure of just that voice through the real graph, in a
+   private context. string/hammer/damper: a bare octave run and a low chord;
+   machine: the pump and its wheezes alone. */
+let __demoCtx=null;
+TIMBRE.demo=group=>{
+  const bare=group==='machine';
+  const secs=bare?4.4:4.6;
+  try{if(__demoCtx)__demoCtx.close()}catch(e){}
+  const ctx=new (window.AudioContext||window.webkitAudioContext)(); __demoCtx=ctx;
+  try{ctx.resume()}catch(e){}
+  const G=buildGraph(ctx);
+  G.spawn=liveSink(ctx,G);
+  if(bare){
+    startBed(ctx,G,ctx.currentTime+0.06,{D:secs,PRE_END:secs-2.0});
+  }else{
+    const run=[48,60,64,67,72,76,79,84], evs=[];
+    run.forEach((m,i)=>evs.push({m,v:VEL[i%2?1:3],d:0.24,k:'note',t:0.05+i*0.26}));
+    for(const m of [36,48,55]) evs.push({m,v:VEL[3],d:1.8,k:'note',t:0.05+run.length*0.26+0.3});
+    bakeKit(evs,G.KIT);
+    const t0=ctx.currentTime+0.06;
+    for(const e of evs) strike(G,t0+e.t,e);
+  }
+  setTimeout(()=>{try{if(__demoCtx===ctx){__demoCtx=null;ctx.close()}}catch(e){}},Math.ceil(secs*1000)+700);
+};
+
+/* ---- robust WAV save (shared) ----------------------------------------------
+   Auto-downloads where the browser allows it (desktop Chrome/Firefox/Edge,
+   Android), and ALWAYS shows a tappable "Save WAV" pill — the reliable path
+   on Safari/iOS, where a programmatic download after an async render is
+   blocked but a real tap on the link is a fresh user gesture iOS honours.   */
+function saveWav(blob,filename){
+  var url=URL.createObjectURL(blob);
+  try{var a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';
+    document.body.appendChild(a);a.click();setTimeout(function(){try{a.remove()}catch(e){}},30000);}catch(e){}
+  try{
+    var old=document.getElementById('__savebar');if(old)old.remove();
+    var bar=document.createElement('div');bar.id='__savebar';
+    bar.setAttribute('style','position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;display:flex;gap:.7em;align-items:center;max-width:92vw;padding:11px 15px;border-radius:999px;background:rgba(16,12,7,.94);color:#e8dcc0;font:600 13px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 8px 26px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)');
+    var a2=document.createElement('a');a2.href=url;a2.download=filename;a2.textContent='⬇ Save WAV';
+    a2.setAttribute('style','color:#fff;text-decoration:none;white-space:nowrap');
+    var nm=document.createElement('span');nm.textContent=filename;
+    nm.setAttribute('style','opacity:.6;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw');
+    var x=document.createElement('button');x.textContent='✕';x.setAttribute('aria-label','dismiss');
+    x.setAttribute('style','background:none;border:none;color:#e8dcc0;cursor:pointer;font-size:14px;opacity:.65;padding:0 1px');
+    x.onclick=function(){bar.remove()};
+    a2.addEventListener('click',function(){setTimeout(function(){try{bar.remove()}catch(e){}},1500)});
+    bar.appendChild(a2);bar.appendChild(nm);bar.appendChild(x);document.body.appendChild(bar);
+  }catch(e){}
+  setTimeout(function(){try{URL.revokeObjectURL(url)}catch(e){}},300000);
+}
+
+/* -------------------------------- init ----------------------------------- */
+(function init(){
+  if(!readHash()) st.seed=1+((Math.random()*1e9)|0);
+  syncControls(); writeHash(); invalidate(); needsDraw=true;
+})();
+</script>
+
+</body>
+</html>

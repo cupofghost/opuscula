@@ -9,11 +9,43 @@ and conventions are in `HANDOFF.md`.
 
 Each machine directory carries its own `THREADS.md`. Machines with recorded
 history: amadinda, bani, bolg, diamond, fado, forfex, germen, gongan, holler,
-nenia, ricercar, rille, siyotanka, sublow, svara, tambour, tenebrae, tessera,
-tritava, vyvid. Machines without a `THREADS.md` have no logged sessions yet —
-create one (same header format) the first time you touch them.
+nenia, pianola, ricercar, rille, siyotanka, sublow, svara, tambour, tenebrae,
+tessera, tritava, vyvid. Machines without a `THREADS.md` have no logged sessions
+yet — create one (same header format) the first time you touch them.
 
 ---
+
+### Finding — a live polyphonic graph cannot cut the same WAV twice in Chromium
+**Branch:** `claude/build-machine-genesis-0pc6xh` · **Files:** none (finding only;
+the fix is inside `pianola/`)
+
+Measured while building PIANOLA, and it applies to every machine here that
+sums many live voices into one bus. Two separate causes, both bisected headless
+against `OfflineAudioContext`:
+
+1. **`OscillatorNode` is reproducible only to the last float32 bit.** Two
+   renders of three fixed notes differ by exactly 1 ULP (1.19e-7).
+2. **Chromium mixes a node's simultaneous input connections in an order that
+   varies between renders.** Float addition is not associative, so once enough
+   notes overlap on one bus the sum differs in its last bit. This survives
+   replacing every oscillator with a buffer source — it is the summing, not the
+   source.
+
+Neither is audible, but a 16-bit encode turns a 1-ULP float difference into a
+1-LSB sample difference for roughly **0.8 % of samples**, so "the cut WAV
+reproduces exactly" (HANDOFF, Key decisions) is not actually true of a live
+polyphonic graph. Single-source paths are exact — a lone buffer source, a
+convolver, a shaper, a compressor chain and a 3-input master sum all rendered
+bit-identical in isolation.
+
+The reliable pattern is the one DIAMOND already uses: **sum the piece in JS and
+send one buffer through the master chain.** PIANOLA now does this for its cut
+while keeping a live scheduler for playback (`renderMix`, and a `strike()` that
+writes to an abstract sink so both paths share one set of rules). No other
+machine was touched or re-verified — per the testing rule, this is a note for
+whoever next has a reason to be in one, not a call to sweep.
+
+Signed: Claude Code | Opus 5 | high
 
 ### Dev tooling — count check so the spelled-out machine count can't drift
 **Branch:** `claude/opuscula-workflow-standards-ljzy2z` · **Files:** `dev/check.mjs`
