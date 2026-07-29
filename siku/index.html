@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1013">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SIKU">
+<meta name="description" content="SIKU — sikuri del altiplano. The Aymara double-row panpipe: a siku is half an instrument, so every tune hockets note-by-note between ira and arka. Just intonation, paired pipes beating, wankara drums. op. XXXI of the opuscula.">
+<title>SIKU · op. XXXI · opvscvla</title>
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* literal fallbacks first — before any var() is consulted */
+html{background:#0d1013}
+body{background:#0d1013;color:#e7ded0}
+
+:root{
+  color-scheme:dark;
+  --bg:#0d1013; --panel:#141a1e; --well:#080b0d;
+  --ink:#e7ded0; --dim:#8b8474; --faint:#4d4b45;
+  --ira:#e4633c;            /* cochineal — the one who leads */
+  --arka:#e0a63a;           /* ochre — the one who follows */
+  --lake:#4f93a4;           /* the altiplano lake */
+  --hide:#7f5a44;
+  --line:rgba(231,222,208,.22); --hair:rgba(231,222,208,.10);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:'IBM Plex Mono',ui-monospace,monospace;
+  font-size:13px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:980px;margin:0 auto;padding:30px 20px 64px}
+
+header{margin-bottom:18px}
+.brand{font-size:11px;letter-spacing:.42em;color:var(--dim)}
+.brand a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--faint)}
+h1{
+  font-family:'Alegreya SC',Georgia,serif;font-weight:700;
+  font-size:clamp(42px,7vw,70px);
+  letter-spacing:.09em;margin:.08em 0 .04em;color:var(--arka);
+}
+.sub{font-size:14px;font-style:italic;color:var(--ink);font-family:'Alegreya SC',Georgia,serif;letter-spacing:.04em}
+.strap{font-size:11px;letter-spacing:.18em;color:var(--dim);margin-top:6px;text-transform:uppercase}
+
+/* the woven band — a restrained textile motif, top and bottom of the plate */
+.figure{margin:18px 0 8px}
+.band{height:5px;background:
+  repeating-linear-gradient(90deg,
+    var(--ira) 0 7px, var(--well) 7px 11px,
+    var(--arka) 11px 16px, var(--well) 16px 20px,
+    var(--lake) 20px 24px, var(--well) 24px 31px);
+  opacity:.5}
+canvas#fig{
+  width:100%;height:470px;display:block;
+  background:var(--well);border-left:1px solid var(--line);border-right:1px solid var(--line);
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+.caption{
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:10px;letter-spacing:.22em;color:var(--dim);margin-top:7px;
+}
+
+.ctls{margin-top:22px;border-top:1px solid var(--hair);padding-top:18px}
+.row{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.fld{display:flex;flex-direction:column;gap:6px;user-select:none;-webkit-user-select:none}
+.fld>span{font-size:10px;letter-spacing:.22em;color:var(--dim)}
+.fld>span b{color:var(--arka);font-weight:400}
+
+.btn{
+  font-family:inherit;font-size:12px;letter-spacing:.16em;
+  color:var(--ink);background:transparent;border:1px solid var(--line);
+  padding:10px 16px;cursor:pointer;border-radius:0;
+  user-select:none;-webkit-user-select:none;
+}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--arka);outline-offset:2px}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn.big{padding:12px 26px;font-size:14px}
+.btn.on{background:var(--ira);color:#150c08;border-color:var(--ira)}
+
+select,input[type=range]{
+  font-family:inherit;font-size:12px;color:var(--ink);
+  background:var(--panel);border:1px solid var(--line);
+  padding:9px 10px;border-radius:0;
+}
+select:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--arka);outline-offset:2px}
+input[type=range]{accent-color:var(--ira);padding:0;height:34px;width:180px;background:transparent;border:0}
+
+.hint{
+  display:none;flex-basis:100%;
+  font-size:11px;letter-spacing:.22em;color:var(--ira);
+  border:1px dashed var(--ira);padding:8px 12px;margin-top:4px;
+}
+
+.ledger{margin-top:8px;border-top:1px solid var(--hair);padding-top:16px}
+.ledger dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 22px;margin:0;font-size:12px}
+.ledger dt{color:var(--dim);letter-spacing:.18em;font-size:10px;align-self:baseline;padding-top:2px}
+.ledger dd{margin:0;color:var(--ink)}
+.ledger .ir{color:var(--ira)} .ledger .ar{color:var(--arka)}
+
+.colophon{
+  margin-top:34px;padding-top:14px;border-top:1px solid var(--hair);
+  font-size:11px;letter-spacing:.14em;color:var(--dim);
+}
+.colophon a{color:var(--arka);text-decoration:none;border-bottom:1px dotted var(--arka)}
+.colophon .fine{font-size:10px;color:var(--faint)}
+
+@media (max-width:720px){ canvas#fig{height:600px} }
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+
+/* exit to opuscula */
+.exit{position:sticky;top:max(6px,env(safe-area-inset-top));z-index:100;display:flex;width:-moz-fit-content;width:fit-content;align-items:center;gap:.55em;margin:0 0 16px;padding:7px 13px 7px 11px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:#e9e2d2;background:rgba(10,10,12,.5);border:1px solid rgba(233,226,210,.28);border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:border-color .15s ease,background .15s ease,transform .12s ease}
+.exit:hover,.exit:focus-visible{color:#fff;border-color:rgba(233,226,210,.72);background:rgba(10,10,12,.8);outline:none}
+.exit:active{transform:translateY(1px)}
+.exit .x{font-size:15px;line-height:1;letter-spacing:0}
+/* direct link to officina — the voicing bench */
+.bench{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));z-index:100;display:flex;width:-moz-fit-content;width:fit-content;align-items:center;gap:.55em;padding:7px 13px 7px 11px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:#e9e2d2;background:rgba(10,10,12,.5);border:1px solid rgba(233,226,210,.28);border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:border-color .15s ease,background .15s ease,transform .12s ease}
+.bench:hover,.bench:focus-visible{color:#fff;border-color:rgba(233,226,210,.72);background:rgba(10,10,12,.8);outline:none}
+.bench:active{transform:translateY(1px)}
+@media(prefers-reduced-motion:reduce){.exit,.bench{transition:none}}
+
+/* ── on this music: expandable reader notes (shared across the opuscula) ── */
+.reader{margin:22px auto 4px;padding:0 18px;max-width:100%;box-sizing:border-box}
+.reader>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:.5em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.62rem;letter-spacing:.2em;
+  text-transform:uppercase;padding:8px 15px;border:1px solid;border-radius:999px;opacity:.6;
+  -webkit-user-select:none;user-select:none;transition:opacity .15s}
+.reader>summary::-webkit-details-marker{display:none}
+.reader>summary::marker{content:''}
+.reader>summary::before{content:'▸';display:inline-block;transition:transform .18s ease}
+.reader[open]>summary::before{transform:rotate(90deg)}
+.reader>summary:hover,.reader>summary:focus-visible{opacity:1;outline:none}
+.reader[open]>summary{opacity:1;margin-bottom:14px}
+.rbody{max-width:62ch;font-size:1rem;line-height:1.66;opacity:.92;font-family:'Alegreya SC',Georgia,serif;letter-spacing:.01em}
+.rbody h4{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.6rem;letter-spacing:.18em;
+  text-transform:uppercase;opacity:.62;margin:17px 0 6px;font-weight:500}
+.rbody h4:first-child{margin-top:2px}
+.rbody p{margin:0 0 11px}
+.rbody em{font-style:italic}
+.rbody a{color:inherit}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="exit" href="../" aria-label="Back to opuscula — all works" title="opuscula"><span class="x" aria-hidden="true">←</span>opvscvla</a>
+  <a class="bench" href="../officina/#m=siku" aria-label="Open in officina — the voicing bench" title="officina">officina</a>
+
+<header>
+  <div class="brand"><a href="../">OPVSCVLA</a> · OP. XXXI</div>
+  <h1>SIKU</h1>
+  <div class="sub">sikuri del altiplano &middot; ira y arka &middot; un siku es medio instrumento</div>
+  <div class="strap">neither player can play the tune alone</div>
+</header>
+
+<section class="figure">
+  <div class="band" aria-hidden="true"></div>
+  <canvas id="fig" aria-label="Two facing rows of panpipes: ira's six tubes hanging from the upper rail, arka's seven rising from the lower, drawn at their true dealt lengths and interleaved as the scale deals them. Between them the melody scrolls as one line that zigzags up to ira and down to arka — the hocket made visible. Below, the strain map and the wankara drum pulse."></canvas>
+  <div class="band" aria-hidden="true"></div>
+  <div class="caption">
+    <span>FIG. I &mdash; LA TROPA &middot; IRA (ARRIBA) &middot; ARKA (ABAJO)</span>
+    <span>FIG. II &mdash; EL DI&Aacute;LOGO &middot; TRENZADO NOTA A NOTA</span>
+  </div>
+</section>
+
+<section class="ctls">
+  <div class="row">
+    <button id="btnPlay" class="btn big">SOPLAR</button>
+    <button id="btnPause" class="btn" disabled>PAUSA</button>
+    <button id="btnOtra" class="btn">OTRA</button>
+    <button id="btnCortar" class="btn">CORTAR &middot; WAV</button>
+    <div id="hintSusp" class="hint" role="status">SONIDO SUSPENDIDO &mdash; TOCA OTRA VEZ</div>
+  </div>
+  <div class="row">
+    <div class="fld">
+      <span>DANZA</span>
+      <select id="selDanza">
+        <option value="huayno">HUAYÑO · the dance · duple</option>
+        <option value="marcha">MARCHA · processional</option>
+        <option value="lento">LENTO · slow ceremonial</option>
+      </select>
+    </div>
+    <div class="fld">
+      <span>ESCALA</span>
+      <select id="selEscala">
+        <option value="diatonica">DIATÓNICA · 7+6 tubes</option>
+        <option value="penta">PENTA · 6+5 tubes</option>
+      </select>
+    </div>
+    <div class="fld">
+      <span>TONO</span>
+      <select id="selTono">
+        <option value="0">I</option><option value="1">II</option>
+        <option value="2">III</option><option value="3">IV</option>
+        <option value="4">V</option>
+      </select>
+    </div>
+    <div class="fld">
+      <span>TROPA</span>
+      <select id="selTropa">
+        <option value="pareja">PAREJA · one ira, one arka</option>
+        <option value="media">MEDIA · maltas doubled</option>
+        <option value="plena">PLENA · toyo sanka malta chuli</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="fld" title="how far each player's note rings under the other's onset — 0 is a clean gap at every handoff, high is the braided legato of a practised pair">
+      <span>SOLAPE <b id="lblSolape">55</b></span>
+      <input type="range" id="inpSolape" min="0" max="100" step="1" value="55">
+    </div>
+    <div class="fld" title="the big double-headed drums the players carry and beat as they blow">
+      <span>WANKARA <b id="lblWankara">60</b></span>
+      <input type="range" id="inpWankara" min="0" max="100" step="1" value="60">
+    </div>
+    <div class="fld">
+      <span>TEMPO <b id="lblTempo">112</b> golpes/min</span>
+      <input type="range" id="inpTempo" min="88" max="132" step="1" value="112">
+    </div>
+  </div>
+</section>
+
+<section class="ledger">
+  <dl>
+    <dt>PRENSADO</dt><dd id="ledSeed">—</dd>
+    <dt>DANZA</dt><dd id="ledDanza">—</dd>
+    <dt>ESCALA</dt><dd id="ledEscala">—</dd>
+    <dt>TONO</dt><dd id="ledTono">—</dd>
+    <dt>EL REPARTO</dt><dd id="ledDeal">—</dd>
+    <dt>TROPA</dt><dd id="ledTropa">—</dd>
+    <dt>FORMA</dt><dd id="ledForma">—</dd>
+    <dt>ALIENTO</dt><dd id="ledBreath">—</dd>
+    <dt>AFINACIÓN</dt><dd>entonación justa de límite 5 sobre el tono — sin temperamento igual</dd>
+  </dl>
+</section>
+
+<details class="reader">
+  <summary>On this music · el siku</summary>
+  <div class="rbody">
+    <h4>What you're hearing</h4>
+    <p>Two panpipe players trading a tune note by note, because neither of them owns all the notes. Everything is synthesized — the breath, the tubes, the drums; nothing is sampled.</p>
+    <h4>Half an instrument</h4>
+    <p>The <em>siku</em> is the double-row panpipe of the Aymara altiplano around Lake Titicaca — Puno on the Peruvian side, the department of La Paz on the Bolivian, with Italaque among the famous <em>sikuri</em> centres. Its one great idea is also this machine's whole law: <b>a siku is half an instrument.</b> The tubes of one scale are split between two people. <b>Ira</b>, “the one who leads”, holds one alternating half; <b>arka</b>, “the one who follows”, holds the other. So no player can play the melody alone: every tune is hocketed, handed back and forth note by note, and the music exists only <em>between</em> two people. The Aymara frame it as dialogue and mutual dependence; the ethnomusicologist Thomas Turino, writing on the community of Conima in Puno (<em>Moving Away from Silence</em>, 1993), describes it as a musical image of the Andean communal ideal — nobody solos.</p>
+    <p>This machine does not <em>choose</em> to interlock. It writes a melody, and which player sounds each note falls out of which row of tubes holds that pitch. Change <b>ESCALA</b> and the rows are re-dealt in front of you: different tubes, different hands, a different dialogue from the same law.</p>
+    <h4>The tropa, and the dense ideal</h4>
+    <p>A <em>tropa</em> — a troupe — multiplies the pair across octave ranks. One common Conima naming, largest to smallest: <b>toyo</b>, <b>sanka</b>, <b>malta</b> (the lead rank), <b>chuli</b>, all playing the same hocketed melody in parallel octaves, a dozen or more players at a fiesta, beating big double-headed <b>wankara</b> drums as they blow. The prized sound is <em>dense</em>: paired instruments are deliberately not tuned identical, and the small mistuning between doubled pipes makes the whole tropa shimmer and beat. That beating is the sound here, not an accident of the synthesis — every doubled instrument carries its own small, seeded offset in cents.</p>
+    <h4>Names vary</h4>
+    <p>Genre and instrument names differ from village to village and between the Peruvian and Bolivian sides; sources conflict. The three frames offered here — <b>HUAYÑO</b> (the dance, duple, short AABB strains that fall to the tonic), <b>MARCHA</b> (processional) and <b>LENTO</b> (the long-breathed ceremonial manner) — are honest frames, not a claimed canon.</p>
+    <h4>The breath</h4>
+    <p>Each virtual player has lungs. Phrases end in an audible inhale during the rests, and a player never sounds through their own breath. In <b>PAREJA</b> you hear it plainly; in <b>PLENA</b> it becomes the surf under the tropa.</p>
+    <h4>How to listen</h4>
+    <p>Start at <b>PAREJA</b> with <b>WANKARA</b> low: that is the naked dialogue, and the trace on the plate zigzags once for every handoff. Then push <b>SOLAPE</b> from 0 to 100 and hear the seam close — at 0 every handoff leaves a gap, at 100 each player rings a little under the other's onset. Then open the <b>TROPA</b> to <b>PLENA</b> and let the octaves and the mistuned pairs thicken it into a fiesta.</p>
+    <h4>See also</h4>
+    <p>The collection's other interlock machine is <a href="../amadinda/">AMADINDA</a> (op. XXVII), the Baganda log xylophone, where two players' straight, even parts fuse into a melody neither is playing. Same family idea, a continent away.</p>
+  </div>
+</details>
+
+<footer class="colophon">
+  op. XXXI · <a href="../">opvscvla</a> · teclas: espacio=soplar · p=pausa · r=otra · c=cortar · 1–3=danza · e=escala · t=tono · o=tropa · b=wankara<br>
+  <span class="fine">el enlace <em>es</em> el prensado — copia la dirección y vuelve exactamente esta tropa · MMXXVI</span>
+</footer>
+
+</main>
+<script>
+'use strict';
+
+/* =====================================================================
+   READER'S GUIDE — SIKU (op. XXXI)
+   ---------------------------------------------------------------------
+   Andean sikuri panpipe hocket. The law is the SPLIT: the scale's alternate
+   degrees are dealt to two different players — arka takes the tonic side,
+   ira the notes between — so the generator writes a melody and the
+   interlock is not a stylistic choice, it is forced by the instrument.
+   Ownership of a note = whichever row holds that pitch.
+
+   THE SHARED SKELETON (every opuscula work is built the same way):
+     · a seeded generator that COMPOSES the piece — the ENGINE band below
+       is PURE: just-intonation row deal, melody grammar, the deal itself,
+       breath law, drum patterns and WAV encoding, with NO DOM and NO Web
+       Audio. Everything after ENGINE-END may touch the page/audio;
+       nothing inside it does. (mulberry32 is the seedable PRNG.)
+     · an audio graph built only from oscillators/noise — never samples.
+     · TWO renderers of that graph:
+         realtime — a look-ahead scheduler feeding the live AudioContext;
+         offline  — CORTAR re-renders into an OfflineAudioContext and
+                    encodes a 16-bit WAV.
+     · a <canvas> that draws the instrument and the dialogue; it sleeps
+       when idle and respects prefers-reduced-motion.
+     · __iosAudio / Media Session — audio stays alive across lock and
+       visibility changes; the lock screen gets a transport.
+     · a hash-permalink block: every control (seed included) is written
+       into location.hash, so THE URL IS THE PRESSING.
+
+   KEYS: space=play/stop · p=pause · r=another · c=cut WAV ·
+         1–3=danza · e=escala · t=tono step · o=tropa step · b=wankara burst
+
+   THIS FILE: ENGINE (deal → melody → hocket → breath → drums → WAV) →
+   state → TIMBRE → officina bridge → audio → transport → CORTAR/WAV →
+   regen → ledger → canvas → hash → controls → __iosAudio → init.
+   ===================================================================== */
+
+/* ============================== ENGINE-BEGIN ==============================
+   Pure, DOM-free, Web-Audio-free. The instrument's row deal, the melody
+   grammar, the hocket that falls out of the deal, the breath law, the
+   wankara patterns and the WAV encoder. Everything below the closing
+   marker may touch the DOM / Web Audio; nothing in here does.           */
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ---- the pitch alphabet -------------------------------------------------
+   ONE documented ratio set, chosen once for the whole machine: 5-limit just
+   intonation over the tonic. A hand-cut cane rank is anything but 12-ET, and
+   the two ESCALAs are deliberately the same lattice — PENTA is the
+   anhemitonic (gapped) subset of DIATÓNICA's natural minor, which is why
+   switching between them re-deals the rows rather than retuning them.
+   This is LAW, not voicing: it never appears in TIMBRE.                  */
+const ESCALAS={
+  diatonica:{ label:'DIATÓNICA', tubes:13, fifth:4,
+    ratios:[[1,1],[9,8],[6,5],[4,3],[3,2],[8,5],[9,5]],
+    names:['1','2','♭3','4','5','♭6','♭7'] },
+  penta:{ label:'PENTA', tubes:11, fifth:3,
+    ratios:[[1,1],[6,5],[4,3],[3,2],[9,5]],
+    names:['1','♭3','4','5','♭7'] },
+};
+
+/* The machine's own reference. A tropa tunes to itself, not to A440; this
+   is the malta rank's tonic at TONO I, and every other pitch in the piece
+   is an exact ratio away from it. */
+const REF=352;
+const TONOS=[{n:'I',r:[1,1]},{n:'II',r:[9,8]},{n:'III',r:[5,4]},{n:'IV',r:[4,3]},{n:'V',r:[3,2]}];
+
+/* ---- THE DEAL -----------------------------------------------------------
+   Build the scale as one ordered pitch list over the tonic, then hand
+   alternate degrees to the two players. Arka takes the tonic side (index 0
+   and every even index after it — 7 tubes in DIATÓNICA), ira takes the
+   notes between (6 tubes). This table IS the instrument: the canvas draws
+   exactly what is dealt here, tube lengths and all. */
+function dealTable(escala,tono){
+  const E=ESCALAS[escala], n=E.ratios.length, N=E.tubes;
+  const T=TONOS[tono]||TONOS[0], base=REF*T.r[0]/T.r[1];
+  const tab=[];
+  for(let i=0;i<N;i++){
+    const r=E.ratios[i%n], oct=(i/n)|0;
+    const ratio=(r[0]/r[1])*Math.pow(2,oct);
+    tab.push({i:i, deg:i%n, oct:oct, ratio:ratio, f:base*ratio,
+              row:(i%2===0)?'arka':'ira',
+              name:E.names[i%n]+(oct?"'".repeat(oct):'')});
+  }
+  return tab;
+}
+function rowCounts(tab){
+  let ira=0,arka=0;
+  for(let i=0;i<tab.length;i++) tab[i].row==='ira'?ira++:arka++;
+  return {ira:ira,arka:arka};
+}
+
+/* ---- the three frames ---------------------------------------------------
+   Each sets tempo range, phrase length, form, melodic pacing, breath
+   capacity and the wankara pattern family. `dens` on a drum hit is the
+   WANKARA threshold above which that hit sounds, so the drums thin and
+   thicken live without regenerating the tune. */
+const DANZAS={
+  huayno:{ label:'HUAYÑO', gloss:'the dance · duple · AABB · falling to the tonic',
+    bars:4, bpBar:2, form:['A','A','B','B'], vary:true,
+    bpm:112, lo:88, hi:132, lung:5.5, rise:.34, leap:.17, hold:.15,
+    cells:[[1,1],[1,.5,.5],[.5,.5,1],[.75,.25,1],[.5,.5,.5,.5],[1.5,.5]],
+    drum:[{b:0,kind:'accent',v:1,dens:.02},{b:1,kind:'pulse',v:.78,dens:.28},
+          {b:.5,kind:'pulse',v:.46,dens:.62},{b:1.5,kind:'pulse',v:.52,dens:.62}],
+    roll:6, rollLen:1 },
+  marcha:{ label:'MARCHA', gloss:'processional · walking pulse · square phrases',
+    bars:4, bpBar:2, form:['A','A','B','B'], vary:true,
+    bpm:84, lo:66, hi:104, lung:6.5, rise:.38, leap:.11, hold:.20,
+    cells:[[1,1],[2],[1,.5,.5],[.5,.5,1],[.5,.5,.5,.5]],
+    drum:[{b:0,kind:'accent',v:1,dens:.02},{b:1,kind:'pulse',v:.72,dens:.20},
+          {b:1.5,kind:'pulse',v:.4,dens:.72}],
+    roll:4, rollLen:1 },
+  lento:{ label:'LENTO', gloss:'slow ceremonial · long breath · the pairs beating',
+    bars:4, bpBar:3, form:['A','B','C'], vary:false,
+    bpm:54, lo:40, hi:72, lung:8, rise:.42, leap:.22, hold:.10,
+    cells:[[3],[2,1],[1.5,1.5],[1,2],[2,.5,.5],[1,1,1]],
+    drum:[{b:0,kind:'accent',v:.9,dens:.05,onBars:[0,2]},
+          {b:1.5,kind:'pulse',v:.45,dens:.55,onBars:[1,3]}],
+    roll:0, rollLen:0 },
+};
+const TROPAS={
+  pareja:{ label:'PAREJA', ranks:[2],       pairs:1, drummers:1 },
+  media: { label:'MEDIA',  ranks:[2],       pairs:2, drummers:2 },
+  plena: { label:'PLENA',  ranks:[0,1,2,3], pairs:2, drummers:4 },
+};
+/* octave ranks, largest to smallest — malta is the lead rank at ×1 */
+const RANKS=[{k:'toyo',mul:.25},{k:'sanka',mul:.5},{k:'malta',mul:1},{k:'chuli',mul:2}];
+
+/* SOLAPE — hocket articulation. At 0 every handoff leaves a clean gap; at
+   100 a note rings at most OVERLAP_MAX beats under the OTHER player's
+   onset. A player never overlaps themself: consecutive notes in one row are
+   always re-articulated with an audible gap, because one mouth cannot blow
+   two tubes at once. */
+const OVERLAP_MAX=0.10;
+const SAME_ROW_GATE=0.92;
+function gateDur(nom,s){ return nom*(0.55+0.45*s); }
+function soundBeats(nom,s,sameRow){
+  return sameRow ? Math.min(gateDur(nom,s),nom*SAME_ROW_GATE)
+                 : gateDur(nom,s)+OVERLAP_MAX*s;
+}
+
+/* ---- melody grammar -----------------------------------------------------
+   Terrace-shaped phrases: rise quickly, then step down to a long cadence
+   note. Mostly stepwise with seeded thirds; repeated notes are idiomatic
+   (the same player re-blows). Range is capped to the dealt rows, so the
+   machine can never write a pitch neither player owns. */
+function clampi(v,lo,hi){ return v<lo?lo:(v>hi?hi:v); }
+function walk(rng,idx,phase,N,D){
+  if(rng()<D.hold) return idx;                        // re-blow, same player
+  const up = phase<D.rise ? .84 : .22;                // the terrace
+  const dir = rng()<up ? 1 : -1;
+  const size = rng()<D.leap ? 2 : 1;                  // seeded thirds
+  let v=idx+dir*size;
+  if(v<0) v=Math.min(N-1,idx+size);
+  if(v>N-1) v=Math.max(0,idx-size);
+  return v;
+}
+/* cadence: the nearest instance at or below the current note of the tonic
+   (closed) or the fifth (open). */
+function cadTarget(cur,want,sl,N){
+  let best=-1;
+  for(let i=0;i<N;i++) if(i%sl===want && i<=cur) best=i;
+  if(best<0) for(let i=0;i<N;i++) if(i%sl===want){ best=i; break; }
+  return best<0?0:best;
+}
+function genStrain(rng,D,N,sl,fifth,closed){
+  const total=D.bars*D.bpBar, cadBar=(D.bars-1)*D.bpBar, notes=[];
+  let idx=clampi(Math.round(N*(closed?.36:.44))+((rng()*3)|0)-1,1,N-2), t=0, guard=0;
+  while(t<cadBar-1e-9 && guard++<400){
+    const cell=D.cells[(rng()*D.cells.length)|0];
+    for(let ci=0;ci<cell.length;ci++){
+      if(t>=cadBar-1e-9) break;
+      let dur=cell[ci];
+      if(t+dur>cadBar) dur=cadBar-t;
+      notes.push({b:t,dur:dur,idx:idx});
+      t+=dur;
+      idx=walk(rng,idx,t/total,N,D);
+    }
+  }
+  /* the cadence bar — step down onto the target and hold it */
+  const target=cadTarget(idx,closed?0:fifth,sl,N);
+  const hold=D.bpBar*(closed?.66:.55), apLen=D.bpBar-hold;
+  if(apLen>=1){
+    const h=apLen/2;
+    notes.push({b:cadBar,dur:h,idx:clampi(target+2,0,N-1)});
+    notes.push({b:cadBar+h,dur:h,idx:clampi(target+1,0,N-1)});
+  }else{
+    notes.push({b:cadBar,dur:apLen,idx:clampi(target+(rng()<.72?1:-1),0,N-1)});
+  }
+  notes.push({b:cadBar+apLen,dur:hold,idx:target});
+  return {notes:notes,target:target};
+}
+/* the varied repeat — A A′ : same law, same cadence, a different route */
+function vary(rng,st,N){
+  const notes=st.notes.map(function(n){return {b:n.b,dur:n.dur,idx:n.idx}});
+  const last=notes.length-1;
+  if(last>4){
+    const j=1+((rng()*(last-2))|0);
+    notes[j].idx=clampi(notes[j].idx+(rng()<.5?1:-1),0,N-1);
+  }
+  for(let k=1;k<last-1;k++){
+    if(notes[k].dur>=1){
+      const h=notes[k].dur/2;
+      const nb={b:notes[k].b+h,dur:h,idx:clampi(notes[k].idx+(rng()<.6?1:-1),0,N-1)};
+      notes[k].dur=h; notes.splice(k+1,0,nb);
+      break;
+    }
+  }
+  return {notes:notes,target:st.target};
+}
+
+/* ---- breath law ---------------------------------------------------------
+   Each virtual player tracks lung. When a row has sounded more than its
+   danza's capacity and its OWN next rest is long enough, it inhales there.
+   The inhale is placed strictly inside that row's own gap — a player never
+   sounds through their own breath, at any SOLAPE. */
+const MIN_GAP=0.6, INHALE_IN=0.16;
+function genBreath(plan,D,totalBeats){
+  const out=[];
+  ['ira','arka'].forEach(function(row){
+    const ns=plan.filter(function(n){return n.row===row});
+    let lung=0;
+    for(let i=0;i<ns.length;i++){
+      lung+=ns[i].dur;
+      const from=ns[i].t+ns[i].dur;
+      const to=(i+1<ns.length)?ns[i+1].t:totalBeats;
+      const gap=to-from;
+      if(lung>=D.lung && gap>=MIN_GAP){
+        out.push({t:from+INHALE_IN,dur:Math.min(gap-INHALE_IN-0.05,0.95),row:row});
+        lung=0;
+      }
+    }
+  });
+  return out;
+}
+
+/* ---- the wankara --------------------------------------------------------
+   The drums the players carry and beat as they blow. Seeded scatter per
+   virtual drummer so PLENA reads as many hands, not one machine. */
+function genDrums(rng,D,nStrains,strainBeats){
+  const out=[];
+  for(let s=0;s<nStrains;s++){
+    for(let bar=0;bar<D.bars;bar++){
+      const bt=s*strainBeats+bar*D.bpBar;
+      for(let hi=0;hi<D.drum.length;hi++){
+        const h=D.drum[hi];
+        if(h.onBars && h.onBars.indexOf(bar)<0) continue;
+        out.push({t:bt+h.b,kind:h.kind,v:h.v,dens:h.dens,
+                  sc:[rng()*2-1,rng()*2-1,rng()*2-1,rng()*2-1]});
+      }
+    }
+    if(D.roll){                                     // cadence roll into the strain end
+      const t0=(s+1)*strainBeats-D.rollLen;
+      for(let i=0;i<D.roll;i++)
+        out.push({t:t0+i*(D.rollLen/D.roll),kind:'roll',v:.3+.55*i/D.roll,dens:.66,
+                  sc:[rng()*2-1,rng()*2-1,rng()*2-1,rng()*2-1]});
+    }
+  }
+  return out;
+}
+
+/* ---- the whole pressing -------------------------------------------------
+   One seeded pass. Everything downstream — live scheduler, offline render,
+   canvas — reads this object and nothing else. */
+function buildTune(seed,o){
+  const rng=mulberry32((seed^0x51C0)>>>0);
+  const D=DANZAS[o.danza]||DANZAS.huayno, E=ESCALAS[o.escala]||ESCALAS.diatonica;
+  const tab=dealTable(o.escala,o.tono), N=tab.length, sl=E.ratios.length;
+  const letters=[]; for(let i=0;i<D.form.length;i++) if(letters.indexOf(D.form[i])<0) letters.push(D.form[i]);
+  const closer=letters[letters.length-1];
+  const base={};
+  for(let i=0;i<letters.length;i++) base[letters[i]]=genStrain(rng,D,N,sl,E.fifth,letters[i]===closer);
+  const strains=D.form.map(function(k,ix){
+    const first=D.form.indexOf(k)===ix;
+    if(first||!D.vary) return {kind:k,notes:base[k].notes.map(function(n){return {b:n.b,dur:n.dur,idx:n.idx}}),target:base[k].target};
+    const v=vary(rng,base[k],N); v.kind=k; return v;
+  });
+  const strainBeats=D.bars*D.bpBar, totalBeats=strains.length*strainBeats;
+
+  /* THE HOCKET. Ownership is not chosen — it is read off the deal. */
+  const plan=[];
+  strains.forEach(function(s,si){
+    for(let i=0;i<s.notes.length;i++){
+      const n=s.notes[i];
+      plan.push({t:si*strainBeats+n.b,dur:n.dur,idx:n.idx,row:tab[n.idx].row,strain:si});
+    }
+  });
+
+  const drums=genDrums(rng,D,strains.length,strainBeats);
+  const breath=genBreath(plan,D,totalBeats);
+  /* the pair detune — the prized density of a tropa: 16 instruments
+     (4 ranks × 2 rows × 2 pairs), each with its own seeded offset */
+  const detune=[]; for(let i=0;i<16;i++) detune.push(rng()*2-1);
+
+  const events=[]; let ord=0;
+  for(let i=0;i<plan.length;i++){
+    const n=plan[i], nx=plan[i+1];
+    events.push({kind:'tube',t:n.t,dur:n.dur,idx:n.idx,row:n.row,strain:n.strain,
+                 same:!!(nx&&nx.row===n.row),o:ord++});
+  }
+  for(let i=0;i<breath.length;i++) events.push({kind:'inhale',t:breath[i].t,dur:breath[i].dur,row:breath[i].row,o:ord++});
+  for(let i=0;i<drums.length;i++)  events.push({kind:'drum',t:drums[i].t,v:drums[i].v,dens:drums[i].dens,dk:drums[i].kind,sc:drums[i].sc,o:ord++});
+  events.sort(function(a,b){ return (a.t-b.t)||(a.o-b.o) });
+
+  return {seed:seed>>>0,danza:o.danza,escala:o.escala,tono:o.tono,
+          tab:tab,counts:rowCounts(tab),form:D.form.slice(),strains:strains,
+          strainBeats:strainBeats,totalBeats:totalBeats,
+          plan:plan,drums:drums,breath:breath,detune:detune,events:events};
+}
+
+/* ---- 16-bit stereo WAV --------------------------------------------------- */
+function encodeWav(chL,chR,sr){
+  const n=chL.length, buf=new ArrayBuffer(44+n*4), v=new DataView(buf);
+  function ws(o,s){for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}
+  ws(0,'RIFF'); v.setUint32(4,36+n*4,true); ws(8,'WAVE'); ws(12,'fmt ');
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,2,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*4,true);
+  v.setUint16(32,4,true); v.setUint16(34,16,true);
+  ws(36,'data'); v.setUint32(40,n*4,true);
+  let o=44;
+  for(let i=0;i<n;i++){
+    let a=Math.max(-1,Math.min(1,chL[i]));
+    v.setInt16(o,a<0?a*0x8000:a*0x7FFF,true); o+=2;
+    a=Math.max(-1,Math.min(1,chR[i]));
+    v.setInt16(o,a<0?a*0x8000:a*0x7FFF,true); o+=2;
+  }
+  return buf;
+}
+/* =============================== ENGINE-END =============================== */
+
+
+/* ------------------------------- state ---------------------------------- */
+const $=function(id){return document.getElementById(id)};
+const SR=44100;
+const P={danza:'huayno',escala:'diatonica',tono:2,tropa:'media',
+         solape:55,wankara:60,bpm:112,seed:0};
+function seed36(){ return (P.seed>>>0).toString(36) }
+let tune=null;
+let RM=false;
+try{ RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches }catch(e){}
+
+/* ==================== TIMBRE — the voicing of this machine ===============
+   Every synthesis constant, hoisted into one documented place. The code
+   reads TP.<group>.<param>; the numbers below are the factory voice. The
+   LAW — the ratio set, the row deal, the melody grammar, the drum patterns
+   — is NOT here; it is in the ENGINE band above.
+   Open ../officina/ — the voicing bench — to edit these live, save named
+   presets and export them. ?factory hears the shipped voice. */
+const TIMBRE={
+  id:'siku', title:'SIKU · op. XXXI',
+  doc:'Two rows of stopped cane tubes, blown across the top. A panpipe tube is a STOPPED pipe: strong odd harmonics, a broad band of breath noise around the fundamental, and a chiff of pure breath at the onset. Each sounding note is one seeded noise buffer through a high-Q bandpass at the fundamental (the edge tone) plus a second band near the third partial, mixed with a clean triangle body; the chiff is the edge filter opening wide for a few milliseconds before it narrows. There is no vibrato anywhere — the shimmer is the PAIRING. Every doubled instrument in a rank carries its own small seeded offset in cents, so the beating between paired pipes (slow in the toyos, faster up in the chulis) is the prized density of a real tropa. Ranks double the same hocketed tune at ×¼ (toyo), ×½ (sanka), ×1 (malta) and ×2 (chuli). The players breathe: phrases end in a filtered inhale, and a player never sounds through their own. WANKARA is the big double-headed drum they carry — a fast sine drop under a short membrane band and a soft mallet thump, scattered a few milliseconds across the troupe. Everything meets a gentle shaper, a compressor, and a short dark outdoor room, because a fiesta happens outdoors.',
+  groups:{
+    tubo:{label:'the tubes',doc:'One stopped cane pipe, breath-excited. Noise through the edge band is the air; the triangle is the body; the chiff is the first few milliseconds before the edge tone locks.',params:{
+      toneMix:{v:.42,min:0,max:1,step:.01,label:'tone ↔ noise',doc:'0 is all breath, 1 is all body — the balance of the bandpassed noise against the clean tone'},
+      edgeQ:{v:7.5,min:1.5,max:24,step:.5,label:'edge Q',doc:'narrowness of the bandpass at the fundamental — the edge tone across the tube mouth'},
+      thirdPartial:{v:.34,min:0,max:1,step:.01,label:'third partial',doc:'level of the second band near 3× the fundamental — a stopped pipe’s strongest overtone'},
+      chiffLevel:{v:.55,min:0,max:1.5,step:.01,label:'chiff',doc:'the burst of wider-band breath at the onset'},
+      chiffMs:{v:26,min:4,max:90,step:1,unit:'ms',label:'chiff length',doc:'how long the edge band stays open before it narrows'},
+      atk:{v:.012,min:.002,max:.08,step:.001,unit:'s',label:'attack',doc:'onset of the note envelope'},
+      rel:{v:.10,min:.02,max:.5,step:.005,unit:'s',label:'release',doc:'ring-down after the player lifts'},
+      settleCents:{v:14,min:0,max:60,step:1,unit:'¢',label:'onset settle',doc:'how far below pitch the note starts before it settles — a blown pipe finds its note'},
+      breathLevel:{v:.12,min:0,max:.5,step:.005,label:'inhale',doc:'audible breath in the rests — the tropa’s surf in PLENA'},
+    }},
+    tropa:{label:'the tropa',doc:'The troupe: rank levels, the mistuning between paired pipes, and how wide the players stand.',params:{
+      pairDetuneCents:{v:7,min:0,max:30,step:.5,unit:'¢',label:'pair detune',doc:'spread of the seeded offset each doubled instrument carries — this beating IS the prized dense sound; 0 is an unnaturally clean tropa'},
+      levelToyo:{v:.80,min:0,max:1.5,step:.02,label:'toyo',doc:'the deepest rank, two octaves under malta'},
+      levelSanka:{v:.72,min:0,max:1.5,step:.02,label:'sanka',doc:'the rank an octave under malta'},
+      levelMalta:{v:.95,min:0,max:1.5,step:.02,label:'malta',doc:'the lead rank — the pair you hear alone at PAREJA'},
+      levelChuli:{v:.52,min:0,max:1.5,step:.02,label:'chuli',doc:'the smallest rank, an octave above malta'},
+      width:{v:.70,min:0,max:1,step:.02,label:'width',doc:'how far the players spread across the field — ira to one side, arka to the other, static (a tropa walks, but walking it around the stereo field is nausea in headphones)'},
+    }},
+    wankara:{label:'the drums',doc:'The big double-headed drum each player carries and beats as they blow.',params:{
+      tune:{v:58,min:32,max:110,step:1,unit:'Hz',label:'tune',doc:'where the sine drop lands'},
+      decay:{v:.34,min:.08,max:1.2,step:.01,unit:'s',label:'decay',doc:'how long the head rings'},
+      thumpLevel:{v:.30,min:0,max:1,step:.01,label:'mallet',doc:'the soft padded thump on top of the head'},
+      scatterMs:{v:16,min:0,max:60,step:1,unit:'ms',label:'scatter',doc:'timing spread across the virtual drummers — 0 is one machine, higher is many hands'},
+      level:{v:.55,min:0,max:1.2,step:.02,label:'level',doc:'the drum bus'},
+    }},
+    space:{label:'the plaza',doc:'A fiesta happens outdoors — short and dark, not a church.',params:{
+      plazaSend:{v:.14,min:0,max:.6,step:.01,label:'send',doc:'how much of the tropa goes into the plaza'},
+      plazaLen:{v:1.5,min:.3,max:4,step:.05,unit:'s',label:'size',doc:'impulse length'},
+    }},
+    master:{label:'master',doc:'Output stage into the compressor.',params:{
+      gain:{v:.85,min:.3,max:1.2,step:.01,label:'gain',doc:'level into the compressor'},
+      drive:{v:1.25,min:1,max:3,step:.05,label:'drive',doc:'soft-clip drive through the shaper'},
+    }},
+  }
+};
+
+/* ---- OFFICINA bridge (identical in every machine) ------------------------
+   Builds TP (the runtime values the code reads) from TIMBRE defaults,
+   overlays the preset saved on this device, and — when embedded by
+   ../officina/?bench — serves the schema and accepts live edits over
+   postMessage. TIMBRE.touch, set later, pushes edits into a running graph. */
+const TP=(()=>{const o={};for(const g in TIMBRE.groups){o[g]={};const P=TIMBRE.groups[g].params;for(const p in P)o[g][p]=P[p].v;}return o;})();
+(function(){
+  const KEY='opvscvla.timbre.'+TIMBRE.id, qs=new URLSearchParams(location.search);
+  const set=(k,v)=>{const i=k.indexOf('.'),g=k.slice(0,i),p=k.slice(i+1);
+    if(TP[g]&&(p in TP[g])&&typeof v==='number'&&isFinite(v)){TP[g][p]=v;return true}return false};
+  const reset=()=>{for(const g in TIMBRE.groups){const P=TIMBRE.groups[g].params;for(const p in P)TP[g][p]=P[p].v}};
+  if(!qs.has('factory')){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(o&&o.v)for(const k in o.v)set(k,o.v[k]);}catch(e){}}
+  if(!qs.has('bench'))return;
+  const snap=()=>{const v={};for(const g in TP)for(const p in TP[g])v[g+'.'+p]=TP[g][p];return v};
+  const post=m=>{try{parent.postMessage(Object.assign({officina:1,id:TIMBRE.id},m),'*')}catch(e){}};
+  const hello=()=>post({op:'schema',schema:{id:TIMBRE.id,title:TIMBRE.title,doc:TIMBRE.doc,groups:TIMBRE.groups},values:snap()});
+  addEventListener('message',ev=>{const m=ev.data;if(!m||m.officina!==1||m.id!==TIMBRE.id)return;
+    if(m.op==='set'){if(set(m.path,m.value)&&TIMBRE.touch)TIMBRE.touch(m.path)}
+    else if(m.op==='bulk'){reset();for(const k in m.values)set(k,m.values[k]);if(TIMBRE.touch)TIMBRE.touch(null)}
+    else if(m.op==='demo'){if(TIMBRE.demo)TIMBRE.demo(m.group)}
+    else if(m.op==='hello')hello()});
+  hello();
+})();
+
+/* ------------------------------- audio ---------------------------------- */
+/* structure, not voicing: the note peak before rank levels, and the cap on
+   simultaneous tube voices (PLENA at tempo is the CPU worst case). */
+const NOTE_PEAK=0.22, TUBE_BUS=0.55, VOICE_CAP=30, DRUM_SEND=0.6;
+const RANK_LVL=['levelToyo','levelSanka','levelMalta','levelChuli'];
+
+let ctx=null, graph=null, rendering=false;
+const live={playing:false,paused:false,i:0,lap:0,anchorT:0,anchorB:0,lastStrain:-1,
+            timer:null,uiQ:[],drumQ:[],cur:{bpm:112,tropa:'media',solape:.55,wankara:.6}};
+
+/* one baked noise buffer per context — breath, membrane and chiff all draw
+   from it, seeded, so two renders of the same pressing are identical. */
+function makeNoise(ac){
+  const len=Math.floor(ac.sampleRate*2.0), buf=ac.createBuffer(1,len,ac.sampleRate);
+  const d=buf.getChannelData(0), rnd=mulberry32(0x510C);
+  for(let i=0;i<len;i++) d[i]=rnd()*2-1;
+  return buf;
+}
+function makeIR(ac){
+  const len=Math.max(1,Math.floor(ac.sampleRate*TP.space.plazaLen));
+  const buf=ac.createBuffer(2,len,ac.sampleRate);
+  for(let c=0;c<2;c++){
+    const rnd=mulberry32(0x0A17+c), d=buf.getChannelData(c);
+    for(let i=0;i<len;i++){ const e=1-i/len; d[i]=(rnd()*2-1)*e*e*e; }
+  }
+  return buf;
+}
+function shaperCurve(k){
+  const n=1024, c=new Float32Array(n);
+  for(let i=0;i<n;i++){ const x=i/(n-1)*2-1; c[i]=Math.tanh(k*x); }
+  return c;
+}
+/* instrument id: rank × row × pair — 16 in all, each with its own seeded
+   detune and its own fixed place in the field. */
+function instId(rk,row,pair){ return rk*4+(row==='ira'?0:2)+pair; }
+function instPan(rk,row,pair){
+  const side=(row==='ira'?-1:1);
+  return (side*(0.52+0.16*pair) + (rk-1.5)*0.06);
+}
+function makeGraph(ac){
+  const master=ac.createGain(); master.gain.value=TP.master.gain;
+  const shaper=ac.createWaveShaper(); shaper.curve=shaperCurve(TP.master.drive);
+  const comp=ac.createDynamicsCompressor();
+  comp.threshold.value=-13; comp.ratio.value=3.5; comp.attack.value=.005; comp.release.value=.20;
+  master.connect(shaper); shaper.connect(comp); comp.connect(ac.destination);
+
+  const conv=ac.createConvolver(); conv.buffer=makeIR(ac);
+  conv.connect(master);
+
+  const tubes=ac.createGain(); tubes.gain.value=TUBE_BUS; tubes.connect(master);
+  const tSend=ac.createGain(); tSend.gain.value=TP.space.plazaSend; tubes.connect(tSend); tSend.connect(conv);
+  const drums=ac.createGain(); drums.gain.value=TP.wankara.level; drums.connect(master);
+  const dSend=ac.createGain(); dSend.gain.value=TP.space.plazaSend*DRUM_SEND; drums.connect(dSend); dSend.connect(conv);
+
+  const rank=[], inst=[];
+  for(let r=0;r<4;r++){
+    const g=ac.createGain(); g.gain.value=TP.tropa[RANK_LVL[r]]; g.connect(tubes); rank.push(g);
+  }
+  for(let r=0;r<4;r++) for(const row of ['ira','arka']) for(let p=0;p<2;p++){
+    const id=instId(r,row,p);
+    const pan=ac.createStereoPanner?ac.createStereoPanner():null;
+    const g=ac.createGain(); g.gain.value=1;
+    if(pan){ pan.pan.value=clampi(instPan(r,row,p)*TP.tropa.width,-1,1); g.connect(pan); pan.connect(rank[r]); }
+    else g.connect(rank[r]);
+    inst[id]={g:g,pan:pan,r:r,row:row,p:p};
+  }
+  return {master:master,shaper:shaper,comp:comp,conv:conv,tubes:tubes,tSend:tSend,
+          drums:drums,dSend:dSend,rank:rank,inst:inst,noise:makeNoise(ac),nz:0,voices:[]};
+}
+function ensureCtx(){
+  if(!ctx){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    ctx=new AC({sampleRate:SR});
+    graph=makeGraph(ctx);
+    try{ ctx.onstatechange=updateHint }catch(e){}
+  }
+  return ctx;
+}
+
+/* ---- the tube voice -----------------------------------------------------
+   Stopped pipe: breath noise through a high-Q band at f (the edge tone) +
+   a second band near 3f, mixed with a clean body tone. The chiff is the
+   edge band opening wide for a few ms with a level burst on top. No
+   vibrato — the shimmer is the pairing. */
+function tubeVoice(ac,g,when,f,dur,id,cents,vel){
+  const I=g.inst[id]; if(!I) return when+dur;
+  const T=TP.tubo, det=Math.pow(2,cents/1200), ff=f*det;
+  const end=when+dur, off=(g.nz++*0.1373)%1.6;
+
+  const src=ac.createBufferSource(); src.buffer=g.noise; src.loop=true;
+  src.playbackRate.value=0.85+((id%7)*0.043);
+
+  const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=ff;
+  const b3=ac.createBiquadFilter(); b3.type='bandpass'; b3.frequency.value=ff*3; b3.Q.value=Math.max(1,T.edgeQ*.55);
+  const gN=ac.createGain(), g3=ac.createGain(), gO=ac.createGain(), amp=ac.createGain();
+
+  const osc=ac.createOscillator(); osc.type='triangle'; osc.frequency.value=ff;
+  /* a blown pipe finds its note from below */
+  try{
+    osc.detune.setValueAtTime(-T.settleCents,when);
+    osc.detune.linearRampToValueAtTime(0,when+0.032);
+  }catch(e){}
+
+  const noiseL=(1-T.toneMix)*NOTE_PEAK*vel, toneL=T.toneMix*NOTE_PEAK*vel;
+  const chiff=Math.max(.001,T.chiffMs/1000);
+  /* the chiff: wide and loud for a few ms, then the edge tone locks */
+  try{
+    bp.Q.setValueAtTime(Math.max(.6,T.edgeQ*.16),when);
+    bp.Q.linearRampToValueAtTime(T.edgeQ,when+chiff);
+    gN.gain.setValueAtTime(Math.max(.0001,noiseL*(1+T.chiffLevel)),when);
+    gN.gain.linearRampToValueAtTime(Math.max(.0001,noiseL),when+chiff);
+  }catch(e){ bp.Q.value=T.edgeQ; gN.gain.value=noiseL; }
+  g3.gain.value=noiseL*T.thirdPartial;
+  gO.gain.value=toneL;
+
+  const aTop=when+Math.min(T.atk,Math.max(.002,dur*.5)), hold=Math.max(aTop+.001,end);
+  amp.gain.setValueAtTime(0,when);
+  amp.gain.linearRampToValueAtTime(1,aTop);
+  amp.gain.setValueAtTime(1,hold);
+  amp.gain.exponentialRampToValueAtTime(.0006,hold+T.rel);
+
+  src.connect(bp); bp.connect(gN); gN.connect(amp);
+  src.connect(b3); b3.connect(g3); g3.connect(amp);
+  osc.connect(gO); gO.connect(amp);
+  amp.connect(I.g);
+
+  const stopAt=hold+T.rel+.02;
+  src.start(when,off); src.stop(stopAt);
+  osc.start(when); osc.stop(stopAt);
+  keepVoice(g,when,stopAt,[src,osc],amp,ac);
+  return stopAt;
+}
+/* voice-count discipline: PLENA at tempo is the worst case, so cap the
+   simultaneous tube voices and steal the oldest. Purely schedule-time, so
+   live and offline steal identically. */
+function keepVoice(g,when,end,nodes,amp,ac){
+  const V=g.voices;
+  for(let i=V.length-1;i>=0;i--) if(V[i].end<=when) V.splice(i,1);
+  if(V.length>=VOICE_CAP){
+    const old=V.shift();
+    try{
+      old.amp.gain.cancelScheduledValues(when);
+      old.amp.gain.setTargetAtTime(0,when,.008);
+      for(let i=0;i<old.nodes.length;i++) old.nodes[i].stop(when+.05);
+    }catch(e){}
+  }
+  V.push({end:end,nodes:nodes,amp:amp});
+}
+/* the inhale — the same baked noise family, never a live noise node */
+function inhaleVoice(ac,g,when,dur,rank,row){
+  const src=ac.createBufferSource(); src.buffer=g.noise; src.loop=true;
+  src.playbackRate.value=0.62;
+  const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=780; bp.Q.value=.8;
+  const amp=ac.createGain(); amp.gain.value=0;
+  const lvl=TP.tubo.breathLevel;
+  amp.gain.setValueAtTime(.0001,when);
+  amp.gain.linearRampToValueAtTime(lvl,when+dur*.55);
+  amp.gain.exponentialRampToValueAtTime(.0002,when+dur);
+  src.connect(bp); bp.connect(amp);
+  const I=g.inst[instId(rank,row,0)];
+  amp.connect(I?I.g:g.tubes);
+  src.start(when,(g.nz++*0.211)%1.6); src.stop(when+dur+.03);
+  return when+dur;
+}
+/* the wankara — sine drop, membrane band, soft mallet */
+function drumVoice(ac,g,when,vel){
+  const W=TP.wankara, dec=W.decay*(0.6+0.6*vel);
+  const osc=ac.createOscillator(); osc.type='sine';
+  const og=ac.createGain();
+  try{
+    osc.frequency.setValueAtTime(W.tune*2.6,when);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20,W.tune),when+.055);
+  }catch(e){ osc.frequency.value=W.tune; }
+  og.gain.setValueAtTime(.0001,when);
+  og.gain.linearRampToValueAtTime(.85*vel,when+.006);
+  og.gain.exponentialRampToValueAtTime(.0005,when+dec);
+  osc.connect(og); og.connect(g.drums);
+
+  const src=ac.createBufferSource(); src.buffer=g.noise; src.loop=true;
+  src.playbackRate.value=1.0;
+  const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=W.tune*3.4; bp.Q.value=1.1;
+  const ng=ac.createGain();
+  ng.gain.setValueAtTime(.0001,when);
+  ng.gain.linearRampToValueAtTime(.42*vel,when+.004);
+  ng.gain.exponentialRampToValueAtTime(.0004,when+dec*.42);
+  src.connect(bp); bp.connect(ng); ng.connect(g.drums);
+
+  const hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1600;
+  const tg=ac.createGain();
+  tg.gain.setValueAtTime(.0001,when);
+  tg.gain.linearRampToValueAtTime(W.thumpLevel*vel,when+.002);
+  tg.gain.exponentialRampToValueAtTime(.0003,when+.045);
+  src.connect(hp); hp.connect(tg); tg.connect(g.drums);
+
+  const stopAt=when+dec+.08;
+  osc.start(when); osc.stop(stopAt);
+  src.start(when,(g.nz++*0.317)%1.6); src.stop(stopAt);
+  return stopAt;
+}
+
+/* ---- one event, scheduled ------------------------------------------------
+   The single path both renderers use, so what you cut is what you heard.
+   `cur` is the latched control set (tropa/solape/wankara/bpm). */
+function scheduleEvent(ac,g,ev,when,cur,spb){
+  const TR=TROPAS[cur.tropa]||TROPAS.media;
+  let end=when;
+  if(ev.kind==='tube'){
+    const nom=soundBeats(ev.dur,cur.solape,ev.same), dur=Math.max(.045,nom*spb);
+    const f0=tune.tab[ev.idx].f, sp=TP.tropa.pairDetuneCents;
+    for(let ri=0;ri<TR.ranks.length;ri++){
+      const rk=TR.ranks[ri], f=f0*RANKS[rk].mul;
+      for(let p=0;p<TR.pairs;p++){
+        const id=instId(rk,ev.row,p);
+        const e=tubeVoice(ac,g,when,f,dur,id,tune.detune[id]*sp,1);
+        if(e>end)end=e;
+      }
+    }
+  }else if(ev.kind==='inhale'){
+    const dur=Math.max(.08,ev.dur*spb);
+    for(let ri=0;ri<TR.ranks.length;ri++){
+      const e=inhaleVoice(ac,g,when,dur,TR.ranks[ri],ev.row);
+      if(e>end)end=e;
+    }
+  }else{
+    if(cur.wankara<=ev.dens) return when;
+    const n=TR.drummers, sc=TP.wankara.scatterMs/1000;
+    for(let d=0;d<n;d++){
+      const e=drumVoice(ac,g,when+(d?ev.sc[d]*sc:0),ev.v*(d?0.82:1));
+      if(e>end)end=e;
+    }
+  }
+  return end;
+}
+
+/* ------------------------------ transport -------------------------------- */
+function spbOf(bpm){ return 60/bpm }
+function beatTime(bAbs){ return live.anchorT+(bAbs-live.anchorB)*spbOf(live.cur.bpm) }
+function latch(bBoundary){
+  live.anchorT=beatTime(bBoundary); live.anchorB=bBoundary;
+  live.cur.bpm=P.bpm; live.cur.tropa=P.tropa;
+  live.cur.solape=P.solape/100; live.cur.wankara=P.wankara/100;
+}
+function tickSched(){
+  if(!live.playing||!ctx||!tune) return;
+  const la=ctx.currentTime+0.25;
+  let guard=0;
+  while(guard++<600){
+    const ev=tune.events[live.i];
+    if(!ev) break;
+    const lapB=live.lap*tune.totalBeats;
+    let when=beatTime(lapB+ev.t);
+    if(when>la) break;
+    /* TROPA / SOLAPE / WANKARA / TEMPO re-vibe at the next strain boundary */
+    const sIdx=live.lap*tune.form.length+((ev.t/tune.strainBeats)|0);
+    if(sIdx!==live.lastStrain){
+      latch(lapB+((ev.t/tune.strainBeats)|0)*tune.strainBeats);
+      live.lastStrain=sIdx;
+      when=beatTime(lapB+ev.t);
+    }
+    scheduleEvent(ctx,graph,ev,when,live.cur,spbOf(live.cur.bpm));
+    if(ev.kind==='tube') live.uiQ.push({t:when,idx:ev.idx,row:ev.row,strain:ev.strain,
+                                        d:Math.max(.05,soundBeats(ev.dur,live.cur.solape,ev.same)*spbOf(live.cur.bpm))});
+    else if(ev.kind==='drum'&&live.cur.wankara>ev.dens) live.drumQ.push({t:when,v:ev.v});
+    live.i++;
+    if(live.i>=tune.events.length){ live.i=0; live.lap++; }
+  }
+  const now=ctx.currentTime;
+  while(live.uiQ.length&&live.uiQ[0].t<now-9) live.uiQ.shift();
+  while(live.drumQ.length&&live.drumQ[0].t<now-9) live.drumQ.shift();
+}
+function start(){
+  if(live.playing||!tune) return;
+  ensureCtx();
+  if(ctx.state!=='running'){ try{ ctx.resume() }catch(e){} }
+  live.i=0; live.lap=0; live.lastStrain=-1;
+  live.cur={bpm:P.bpm,tropa:P.tropa,solape:P.solape/100,wankara:P.wankara/100};
+  live.anchorT=ctx.currentTime+0.14; live.anchorB=0;
+  live.uiQ=[]; live.drumQ=[];
+  live.playing=true; live.paused=false;
+  live.timer=setInterval(tickSched,45); tickSched();
+  $('btnPlay').textContent='PARAR'; $('btnPlay').classList.add('on');
+  $('btnPause').disabled=false; $('btnPause').textContent='PAUSA'; $('btnPause').classList.remove('on');
+  __mediaInit(); __mediaUpdate(); __silStart();
+  updateHint(); needsDraw=true; startRaf();
+}
+function stop(){
+  if(!live.playing) return;
+  live.playing=false; live.paused=false;
+  clearInterval(live.timer);
+  if(ctx&&graph){
+    const now=ctx.currentTime;
+    for(let i=0;i<graph.voices.length;i++){
+      const v=graph.voices[i];
+      try{ v.amp.gain.cancelScheduledValues(now); v.amp.gain.setTargetAtTime(0,now,.03); }catch(e){}
+      for(let n=0;n<v.nodes.length;n++){ try{ v.nodes[n].stop(now+.16) }catch(e){} }
+    }
+    graph.voices=[];
+  }
+  live.uiQ=[]; live.drumQ=[];
+  $('btnPlay').textContent='SOPLAR'; $('btnPlay').classList.remove('on');
+  $('btnPause').disabled=true; $('btnPause').textContent='PAUSA'; $('btnPause').classList.remove('on');
+  __mediaUpdate(); __silStop();
+  updateHint(); needsDraw=true; startRaf();
+}
+function togglePlay(){ live.playing?stop():start(); }
+/* PAUSA: suspend the shared AudioContext. Everything is scheduled against
+   ctx.currentTime, which freezes while suspended, so the tropa holds and
+   picks up exactly where it stopped. */
+function togglePause(){
+  if(!live.playing||!ctx) return;
+  if(live.paused){ live.paused=false; ctx.resume(); $('btnPause').textContent='PAUSA'; $('btnPause').classList.remove('on'); startRaf(); }
+  else{ live.paused=true; ctx.suspend(); $('btnPause').textContent='SEGUIR'; $('btnPause').classList.add('on'); }
+  __mediaUpdate(); updateHint();
+}
+/* b — a burst of drums, whatever WANKARA is set to */
+function wankaraBurst(){
+  if(!live.playing||!ctx||!graph) return;
+  const t=ctx.currentTime+0.02, s=spbOf(live.cur.bpm);
+  for(let i=0;i<4;i++) drumVoice(ctx,graph,t+i*s*0.25,0.5+0.16*i);
+}
+
+/* ------------------------------ CORTAR · WAV ------------------------------ */
+function cutRounds(){ return P.danza==='lento'?1:2 }
+function cortar(){
+  if(rendering||!tune) return;
+  rendering=true;
+  const b=$('btnCortar'); b.disabled=true; b.textContent='CORTANDO…';
+  const done=function(){ rendering=false; b.disabled=false; b.textContent='CORTAR · WAV'; };
+  try{
+    const cur={bpm:P.bpm,tropa:P.tropa,solape:P.solape/100,wankara:P.wankara/100};
+    const spb=spbOf(cur.bpm), laps=cutRounds();
+    const dur=laps*tune.totalBeats*spb+2.6;
+    const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    const oc=new OAC(2,Math.ceil(dur*SR),SR);
+    const g=makeGraph(oc), t0=0.06;
+    for(let lap=0;lap<laps;lap++)
+      for(let i=0;i<tune.events.length;i++){
+        const ev=tune.events[i];
+        scheduleEvent(oc,g,ev,t0+(lap*tune.totalBeats+ev.t)*spb,cur,spb);
+      }
+    /* EXITUS — the tropa walks off */
+    g.master.gain.setValueAtTime(TP.master.gain,dur-2.2);
+    g.master.gain.linearRampToValueAtTime(0,dur-0.15);
+    oc.startRendering().then(function(buf){
+      const wav=encodeWav(buf.getChannelData(0),buf.getChannelData(1),buf.sampleRate);
+      saveWav(new Blob([wav],{type:'audio/wav'}),
+              'siku_'+P.danza+'_'+P.escala+'_'+P.tropa+'_'+P.bpm+'_'+seed36()+'.wav');
+      done();
+    }).catch(function(){ done() });
+  }catch(e){ done() }
+}
+
+/* ------------------------------- regen ----------------------------------- */
+function newSeed(){
+  try{ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]>>>0; }
+  catch(e){ return (Date.now()^(performance.now()*1e3))>>>0; }
+}
+function regen(opts){
+  opts=opts||{};
+  const was=live.playing;
+  if(was) stop();
+  if(opts.newSeed) P.seed=newSeed();
+  tune=buildTune(P.seed,{danza:P.danza,escala:P.escala,tono:P.tono});
+  ledger();
+  staticDirty=true; needsDraw=true; startRaf();
+  if(!opts.noHash) writeHash();
+  if(was) start();
+}
+
+/* ------------------------------- ledger ---------------------------------- */
+function ledger(){
+  const D=DANZAS[P.danza], E=ESCALAS[P.escala], T=TONOS[P.tono];
+  const c=tune.counts, tab=tune.tab;
+  $('ledSeed').textContent='Nº '+seed36().toUpperCase();
+  $('ledDanza').textContent=D.label+' — '+D.gloss;
+  $('ledEscala').textContent=E.label+' · '+E.ratios.map(function(r){return r[0]+'/'+r[1]}).join(' · ');
+  $('ledTono').textContent='TONO '+T.n+' · '+(REF*T.r[0]/T.r[1]).toFixed(1)+' Hz (malta) · '+
+    tab[0].f.toFixed(1)+'–'+tab[tab.length-1].f.toFixed(1)+' Hz';
+  $('ledDeal').innerHTML='<span class="ar">arka '+c.arka+'</span> + <span class="ir">ira '+c.ira+
+    '</span> = '+tab.length+' tubos · alternando grado a grado';
+  $('ledTropa').textContent=TROPAS[P.tropa].label+' · '+
+    TROPAS[P.tropa].ranks.map(function(r){return RANKS[r].k}).join(' ')+
+    ' × '+TROPAS[P.tropa].pairs+' par'+(TROPAS[P.tropa].pairs>1?'es':'');
+  $('ledForma').textContent=tune.form.join(' ')+' · '+tune.strainBeats+' golpes por parte · '+
+    tune.plan.length+' notas · '+tune.drums.length+' golpes de wankara';
+  $('ledBreath').textContent=tune.breath.length+' inhalaciones — ningún soplador suena por encima de su propio aliento';
+}
+
+/* ------------------------------- canvas ---------------------------------- */
+let cv=null, g2=null, W=0, H=0, DPR=1;
+let stat=null, statDirty=true, staticDirty=true, needsDraw=true, raf=0, lastFrame=0;
+const GEO={pad:26,railT:34,maxLen:0,traceT:0,traceB:0,drumY:0};
+function cssVar(n,f){ try{ const v=getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v||f }catch(e){ return f } }
+let COL={};
+function grabCols(){
+  COL={bg:cssVar('--well','#080b0d'),ink:cssVar('--ink','#e7ded0'),dim:cssVar('--dim','#8b8474'),
+       faint:cssVar('--faint','#4d4b45'),ira:cssVar('--ira','#e4633c'),arka:cssVar('--arka','#e0a63a'),
+       lake:cssVar('--lake','#4f93a4'),hair:'rgba(231,222,208,.10)'};
+}
+function sizeCanvas(){
+  if(!cv) return;
+  const r=cv.getBoundingClientRect();
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  W=Math.max(320,Math.round(r.width)); H=Math.max(300,Math.round(r.height));
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  g2=cv.getContext('2d');
+  GEO.maxLen=Math.round(H*0.29);
+  GEO.railT=30; GEO.railB=H-42;
+  GEO.traceT=GEO.railT+GEO.maxLen+14;
+  GEO.traceB=GEO.railB-GEO.maxLen-14;
+  GEO.drumY=H-22;
+  stat=null; staticDirty=true; needsDraw=true;
+}
+function tubeX(i,N){ const w=W-2*GEO.pad; return GEO.pad+(i+0.5)*(w/N) }
+function tubeW(N){ return Math.max(3,(W-2*GEO.pad)/N*0.46) }
+/* a stopped pipe's length is inversely proportional to its pitch — the
+   drawn rank is the dealt table, to scale */
+function tubeLen(i){ return GEO.maxLen*(tune.tab[0].f/tune.tab[i].f) }
+
+function renderStatic(){
+  const c=document.createElement('canvas');
+  c.width=cv.width; c.height=cv.height;
+  const x=c.getContext('2d'); x.scale(DPR,DPR);
+  x.fillStyle=COL.bg; x.fillRect(0,0,W,H);
+  const N=tune.tab.length, tw=tubeW(N);
+
+  /* the two rails the tubes are lashed to */
+  x.strokeStyle=COL.hair; x.lineWidth=1;
+  x.beginPath(); x.moveTo(GEO.pad,GEO.railT-.5); x.lineTo(W-GEO.pad,GEO.railT-.5);
+  x.moveTo(GEO.pad,GEO.railB+.5); x.lineTo(W-GEO.pad,GEO.railB+.5); x.stroke();
+
+  x.font='10px "IBM Plex Mono",monospace'; x.textAlign='center';
+  for(let i=0;i<N;i++){
+    const t=tune.tab[i], up=(t.row==='ira'), X=tubeX(i,N), L=tubeLen(i);
+    const y0=up?GEO.railT:GEO.railB, y1=up?GEO.railT+L:GEO.railB-L;
+    x.fillStyle=up?'rgba(228,99,60,.13)':'rgba(224,166,58,.13)';
+    x.fillRect(X-tw/2,Math.min(y0,y1),tw,L);
+    x.strokeStyle=up?'rgba(228,99,60,.45)':'rgba(224,166,58,.45)';
+    x.lineWidth=1; x.strokeRect(X-tw/2+.5,Math.min(y0,y1)+.5,tw-1,L-1);
+    x.fillStyle=COL.faint;
+    x.fillText(t.name,X,up?GEO.railT-8:GEO.railB+13);
+  }
+  /* who is who */
+  x.textAlign='left'; x.fillStyle=COL.ira;
+  x.font='500 10px "IBM Plex Mono",monospace';
+  x.fillText('IRA — EL QUE GUÍA',GEO.pad,GEO.railT-20);
+  x.fillStyle=COL.arka;
+  x.fillText('ARKA — EL QUE SIGUE',GEO.pad,GEO.railB+27);
+
+  /* the trace lane */
+  x.strokeStyle=COL.hair; x.setLineDash([2,5]);
+  const mid=(GEO.traceT+GEO.traceB)/2;
+  x.beginPath(); x.moveTo(GEO.pad,mid); x.lineTo(W-GEO.pad,mid); x.stroke();
+  x.setLineDash([]);
+  stat=c; staticDirty=false;
+}
+
+function laneY(row,idx,N){
+  const h=(GEO.traceB-GEO.traceT), top=GEO.traceT+h*0.16, bot=GEO.traceB-h*0.16;
+  const c=(row==='ira')?top:bot;
+  const spread=h*0.17;
+  return c+(row==='ira'?1:-1)*(1-idx/Math.max(1,N-1))*spread;
+}
+function drawDynamic(){
+  const now=(ctx&&live.playing)?ctx.currentTime:0;
+  const N=tune.tab.length, tw=tubeW(N);
+  const spb=spbOf(live.playing?live.cur.bpm:P.bpm);
+  const winL=6*spb, winR=1.1*spb;
+
+  /* ---- lit tubes + breath plumes ---- */
+  const litAmp=new Array(N).fill(0);
+  if(live.playing&&!RM){
+    for(let i=0;i<live.uiQ.length;i++){
+      const u=live.uiQ[i], age=now-u.t;
+      if(age<-0.02||age>u.d+0.45) continue;
+      const a=age<0?0:(age<u.d?1:Math.max(0,1-(age-u.d)/0.45));
+      if(a>litAmp[u.idx]) litAmp[u.idx]=a;
+    }
+  }else if(RM&&live.playing){
+    for(let i=live.uiQ.length-1;i>=0;i--){ const u=live.uiQ[i]; if(u.t<=now){ litAmp[u.idx]=1; break; } }
+  }
+  for(let i=0;i<N;i++){
+    if(litAmp[i]<=0.01) continue;
+    const t=tune.tab[i], up=(t.row==='ira'), X=tubeX(i,N), L=tubeLen(i), a=litAmp[i];
+    const y=up?GEO.railT:GEO.railB-L;
+    g2.fillStyle=up?'rgba(228,99,60,'+(0.20+0.60*a)+')':'rgba(224,166,58,'+(0.20+0.60*a)+')';
+    g2.fillRect(X-tw/2,y,tw,L);
+    if(!RM){                                   /* the breath plume at the mouth */
+      g2.strokeStyle=up?'rgba(228,99,60,'+(0.35*a)+')':'rgba(224,166,58,'+(0.35*a)+')';
+      g2.lineWidth=1;
+      for(let k=1;k<=3;k++){
+        const r=k*4+8*(1-a), yy=up?GEO.railT-2:GEO.railB+2;
+        g2.beginPath(); g2.arc(X,yy,r,up?Math.PI:0,up?2*Math.PI:Math.PI); g2.stroke();
+      }
+    }
+  }
+
+  /* ---- the dialogue trace: the hocket, literally ---- */
+  const pts=[];
+  if(live.playing&&!RM){
+    for(let i=0;i<live.uiQ.length;i++){
+      const u=live.uiQ[i];
+      if(u.t<now-winL||u.t>now+winR) continue;
+      const x=GEO.pad+((u.t-(now-winL))/(winL+winR))*(W-2*GEO.pad);
+      pts.push({x:x,y:laneY(u.row,u.idx,N),row:u.row,on:u.t<=now,idx:u.idx});
+    }
+  }else if(tune){                              /* reduced motion / idle: the strain, drawn whole */
+    const si=live.playing?Math.min(tune.form.length-1,((live.lastStrain%tune.form.length)+tune.form.length)%tune.form.length):0;
+    const s=tune.strains[si];
+    for(let i=0;i<s.notes.length;i++){
+      const n=s.notes[i], row=tune.tab[n.idx].row;
+      const x=GEO.pad+(n.b/tune.strainBeats)*(W-2*GEO.pad);
+      pts.push({x:x,y:laneY(row,n.idx,N),row:row,on:true,idx:n.idx});
+    }
+  }
+  if(pts.length>1){
+    const ghost=(live.cur.tropa==='plena');
+    if(ghost){
+      g2.strokeStyle='rgba(79,147,164,.16)'; g2.lineWidth=5;
+      g2.beginPath(); g2.moveTo(pts[0].x,pts[0].y);
+      for(let i=1;i<pts.length;i++) g2.lineTo(pts[i].x,pts[i].y);
+      g2.stroke();
+    }
+    g2.strokeStyle='rgba(231,222,208,.30)'; g2.lineWidth=1.2;
+    g2.beginPath(); g2.moveTo(pts[0].x,pts[0].y);
+    for(let i=1;i<pts.length;i++) g2.lineTo(pts[i].x,pts[i].y);
+    g2.stroke();
+  }
+  for(let i=0;i<pts.length;i++){
+    const p=pts[i];
+    g2.fillStyle=(p.row==='ira')?COL.ira:COL.arka;
+    g2.globalAlpha=p.on?1:0.32;
+    g2.beginPath(); g2.arc(p.x,p.y,p.on?3.1:2.2,0,6.284); g2.fill();
+    g2.globalAlpha=1;
+  }
+
+  /* ---- the strain map ---- */
+  const bw=17, gap=5, x0=W-GEO.pad-(tune.form.length*(bw+gap)-gap);
+  const curS=live.playing?((live.lastStrain%tune.form.length)+tune.form.length)%tune.form.length:-1;
+  g2.font='500 10px "IBM Plex Mono",monospace'; g2.textAlign='center';
+  for(let i=0;i<tune.form.length;i++){
+    const x=x0+i*(bw+gap), y=GEO.traceT-16;
+    g2.strokeStyle=(i===curS)?COL.lake:COL.hair; g2.lineWidth=1;
+    g2.strokeRect(x+.5,y+.5,bw,13);
+    g2.fillStyle=(i===curS)?COL.lake:COL.faint;
+    g2.fillText(tune.form[i],x+bw/2,y+10);
+  }
+  g2.textAlign='left';
+
+  /* ---- the wankara pulse lane ---- */
+  if(live.playing&&!RM){
+    for(let i=0;i<live.drumQ.length;i++){
+      const d=live.drumQ[i];
+      if(d.t<now-winL||d.t>now+winR) continue;
+      const x=GEO.pad+((d.t-(now-winL))/(winL+winR))*(W-2*GEO.pad);
+      const a=d.t<=now?Math.max(0.18,1-(now-d.t)/0.6):0.18;
+      g2.fillStyle='rgba(127,90,68,'+a+')';
+      g2.beginPath(); g2.arc(x,GEO.drumY,2+3*d.v*a,0,6.284); g2.fill();
+    }
+  }
+
+  /* ---- the reading head ---- */
+  if(live.playing&&!RM){
+    const x=GEO.pad+(winL/(winL+winR))*(W-2*GEO.pad);
+    g2.strokeStyle='rgba(231,222,208,.22)'; g2.lineWidth=1;
+    g2.beginPath(); g2.moveTo(x,GEO.traceT-4); g2.lineTo(x,GEO.traceB+4); g2.stroke();
+  }
+}
+function draw(){
+  if(!cv||!tune) return;
+  if(!g2) return;
+  if(staticDirty||!stat) renderStatic();
+  g2.setTransform(1,0,0,1,0,0);
+  g2.clearRect(0,0,cv.width,cv.height);
+  g2.drawImage(stat,0,0);
+  g2.setTransform(DPR,0,0,DPR,0,0);
+  drawDynamic();
+  needsDraw=false;
+}
+function loop(ts){
+  raf=0;
+  if(live.playing&&!live.paused&&!RM){ draw(); startRaf(); }
+  else if(needsDraw){ draw(); if(live.playing&&!live.paused) startRaf(); }
+}
+function startRaf(){ if(!raf) raf=requestAnimationFrame(loop) }
+
+/* ---------------------------- hash permalinks ---------------------------- */
+/* #danza.seed36.tono.escala.tropa.solape.wankara.tempo — the hash IS the
+   pressing; every control round-trips, seed included. */
+let hashT=null;
+function __state(){
+  return '#'+[P.danza,seed36(),P.tono,P.escala,P.tropa,P.solape,P.wankara,P.bpm].join('.');
+}
+function writeHash(){
+  clearTimeout(hashT);
+  hashT=setTimeout(function(){
+    const h=__state();
+    try{ history.replaceState(null,'',h) }catch(e){ try{ location.hash=h }catch(e2){} }
+  },220);
+}
+function __apply(h){
+  const q=String(h||'').replace(/^#/,'').split('.');
+  if(q[0]&&DANZAS[q[0]]) P.danza=q[0];
+  if(q[1]&&/^[0-9a-z]{1,7}$/i.test(q[1])) P.seed=parseInt(q[1],36)>>>0;
+  if(q[2]!=null&&q[2]!==''){ const t=parseInt(q[2],10); if(t>=0&&t<TONOS.length) P.tono=t; }
+  if(q[3]&&ESCALAS[q[3]]) P.escala=q[3];
+  if(q[4]&&TROPAS[q[4]]) P.tropa=q[4];
+  if(q[5]!=null&&q[5]!==''){ const s=+q[5]; if(isFinite(s)&&s>=0&&s<=100) P.solape=Math.round(s); }
+  if(q[6]!=null&&q[6]!==''){ const w=+q[6]; if(isFinite(w)&&w>=0&&w<=100) P.wankara=Math.round(w); }
+  const D=DANZAS[P.danza];
+  if(q[7]!=null&&q[7]!==''){ const b=+q[7]; if(isFinite(b)) P.bpm=Math.round(clampi(b,D.lo,D.hi)); }
+  else P.bpm=D.bpm;
+  syncControls();
+  regen({noHash:true});
+}
+
+/* ------------------------------ controls --------------------------------- */
+function syncControls(){
+  const D=DANZAS[P.danza];
+  $('selDanza').value=P.danza; $('selEscala').value=P.escala;
+  $('selTono').value=String(P.tono); $('selTropa').value=P.tropa;
+  const it=$('inpTempo');
+  it.min=String(D.lo); it.max=String(D.hi);
+  P.bpm=Math.round(clampi(P.bpm,D.lo,D.hi));
+  it.value=String(P.bpm); $('lblTempo').textContent=String(P.bpm);
+  $('inpSolape').value=String(P.solape); $('lblSolape').textContent=String(P.solape);
+  $('inpWankara').value=String(P.wankara); $('lblWankara').textContent=String(P.wankara);
+}
+function wire(){
+  $('btnPlay').addEventListener('click',togglePlay);
+  $('btnPause').addEventListener('click',togglePause);
+  $('btnOtra').addEventListener('click',function(){ regen({newSeed:true}) });
+  $('btnCortar').addEventListener('click',cortar);
+  $('selDanza').addEventListener('change',function(){
+    P.danza=$('selDanza').value; P.bpm=DANZAS[P.danza].bpm; syncControls(); regen({});
+  });
+  $('selEscala').addEventListener('change',function(){ P.escala=$('selEscala').value; regen({}) });
+  $('selTono').addEventListener('change',function(){ P.tono=+$('selTono').value; regen({}) });
+  $('selTropa').addEventListener('change',function(){
+    P.tropa=$('selTropa').value; ledger(); writeHash(); needsDraw=true; startRaf();
+  });
+  $('inpSolape').addEventListener('input',function(){
+    P.solape=+$('inpSolape').value; $('lblSolape').textContent=String(P.solape); writeHash();
+  });
+  $('inpWankara').addEventListener('input',function(){
+    P.wankara=+$('inpWankara').value; $('lblWankara').textContent=String(P.wankara); writeHash();
+  });
+  $('inpTempo').addEventListener('input',function(){
+    P.bpm=+$('inpTempo').value; $('lblTempo').textContent=String(P.bpm); writeHash();
+  });
+  addEventListener('keydown',function(e){
+    const t=e.target&&e.target.tagName;
+    if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    const k=e.key;
+    if(k===' '){ e.preventDefault(); togglePlay(); }
+    else if(k==='p'||k==='P') togglePause();
+    else if(k==='r'||k==='R'){ e.preventDefault(); regen({newSeed:true}); }
+    else if(k==='c'||k==='C') cortar();
+    else if(k==='1'||k==='2'||k==='3'){
+      const ks=['huayno','marcha','lento'][+k-1];
+      P.danza=ks; P.bpm=DANZAS[ks].bpm; syncControls(); regen({});
+    }
+    else if(k==='e'||k==='E'){ P.escala=(P.escala==='diatonica')?'penta':'diatonica'; syncControls(); regen({}); }
+    else if(k==='t'||k==='T'){ P.tono=(P.tono+1)%TONOS.length; syncControls(); regen({}); }
+    else if(k==='o'||k==='O'){
+      const o=['pareja','media','plena']; P.tropa=o[(o.indexOf(P.tropa)+1)%3];
+      syncControls(); ledger(); writeHash(); needsDraw=true; startRaf();
+    }
+    else if(k==='b'||k==='B') wankaraBurst();
+  });
+  addEventListener('resize',function(){ sizeCanvas(); startRaf(); });
+  addEventListener('hashchange',function(){
+    const h=location.hash;
+    if(h&&h.length>1&&h!==__state()) __apply(h);
+  });
+}
+
+/* --------------------------- __iosAudio unlock --------------------------- */
+function updateHint(){
+  const h=$('hintSusp'); if(!h) return;
+  h.style.display=(live.playing&&!live.paused&&ctx&&ctx.state!=='running')?'block':'none';
+}
+(function __iosAudio(){
+  try{ if('audioSession' in navigator) navigator.audioSession.type='playback' }catch(e){}
+  function kick(){
+    if(!ctx){ updateHint(); return }
+    if(live.paused){ updateHint(); return }        // don't revive a context paused on purpose
+    if(ctx.state!=='running'){
+      try{
+        ctx.resume().then(function(){
+          try{
+            const b=ctx.createBuffer(1,1,22050), s=ctx.createBufferSource();
+            s.buffer=b; s.connect(ctx.destination); s.start(0);
+          }catch(e){}
+          updateHint();
+        }).catch(function(){});
+      }catch(e){}
+    }
+    updateHint();
+  }
+  try{ window.addEventListener('pointerdown',kick,{capture:true,passive:true}) }
+  catch(e){ window.addEventListener('pointerdown',kick,true) }
+  window.addEventListener('keydown',kick,true);
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){ if(ctx&&ctx.state==='running') ctx.suspend().catch(function(){}); }
+    else kick();
+  });
+  window.addEventListener('pagehide',function(){ try{ if(ctx&&ctx.state==='running') ctx.suspend() }catch(e){} });
+})();
+
+/* ---- Media Session: lock-screen / notification-shade transport ---- */
+const __SILENCE='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+let __silAudio=null;
+function __mediaInit(){
+  if(!('mediaSession' in navigator)) return;
+  try{
+    navigator.mediaSession.setActionHandler('play',function(){ if(!live.playing)start(); else if(live.paused)togglePause(); });
+    navigator.mediaSession.setActionHandler('pause',function(){ if(live.playing&&!live.paused)togglePause(); });
+    navigator.mediaSession.setActionHandler('stop',function(){ if(live.playing)stop(); });
+    navigator.mediaSession.setActionHandler('nexttrack',function(){ regen({newSeed:true}); });
+  }catch(e){}
+}
+function __mediaUpdate(){
+  if(!('mediaSession' in navigator)) return;
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({
+      title:'SIKU', artist:'OPVSCVLA · op. XXXI',
+      album:DANZAS[P.danza].label+' · '+TROPAS[P.tropa].label+' · tono '+TONOS[P.tono].n
+    });
+    navigator.mediaSession.playbackState=(live.playing&&!live.paused)?'playing':'paused';
+  }catch(e){}
+}
+function __silStart(){
+  try{
+    if(!__silAudio){ __silAudio=new Audio(__SILENCE); __silAudio.loop=true; __silAudio.setAttribute('playsinline',''); }
+    __silAudio.play().catch(function(){});
+  }catch(e){}
+}
+function __silStop(){ try{ __silAudio&&__silAudio.pause() }catch(e){} }
+
+/* --------------- OFFICINA live hook: ride the running graph --------------- */
+TIMBRE.touch=function(path){
+  if(!ctx||!graph) return;
+  const now=ctx.currentTime;
+  try{ graph.master.gain.setTargetAtTime(TP.master.gain,now,.06) }catch(e){}
+  if(path===null||path==='master.drive'){ try{ graph.shaper.curve=shaperCurve(TP.master.drive) }catch(e){} }
+  try{ graph.drums.gain.setTargetAtTime(TP.wankara.level,now,.06) }catch(e){}
+  try{ graph.tSend.gain.setTargetAtTime(TP.space.plazaSend,now,.1) }catch(e){}
+  try{ graph.dSend.gain.setTargetAtTime(TP.space.plazaSend*DRUM_SEND,now,.1) }catch(e){}
+  for(let r=0;r<4;r++){ try{ graph.rank[r].gain.setTargetAtTime(TP.tropa[RANK_LVL[r]],now,.06) }catch(e){} }
+  for(let i=0;i<graph.inst.length;i++){
+    const I=graph.inst[i]; if(!I||!I.pan) continue;
+    try{ I.pan.pan.setTargetAtTime(clampi(instPan(I.r,I.row,I.p)*TP.tropa.width,-1,1),now,.08) }catch(e){}
+  }
+  /* plazaLen needs a fresh impulse; everything else rides */
+  if(path===null||path==='space.plazaLen'){ try{ graph.conv.buffer=makeIR(ctx) }catch(e){} }
+};
+
+/* -------------------------------- init ----------------------------------- */
+function init(){
+  cv=$('fig'); grabCols(); sizeCanvas(); wire();
+  if(location.hash&&location.hash.length>1){ __apply(location.hash); writeHash(); }
+  else{ P.seed=newSeed(); P.bpm=DANZAS[P.danza].bpm; syncControls(); regen({}); }
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
+else init();
+
+/* ---- robust WAV save (shared) ----------------------------------------------
+   Auto-downloads where the browser allows it (desktop Chrome/Firefox/Edge,
+   Android), and ALWAYS shows a tappable "Save WAV" pill. The pill is the
+   reliable path on Safari/iOS, where a programmatic download fired after the
+   async render is blocked — a real tap on the link is a fresh user gesture. */
+function saveWav(blob,filename){
+  const url=URL.createObjectURL(blob);
+  try{ const a=document.createElement('a'); a.href=url; a.download=filename; a.style.display='none';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ try{a.remove()}catch(e){} },30000); }catch(e){}
+  try{
+    const old=document.getElementById('__savebar'); if(old)old.remove();
+    const bar=document.createElement('div'); bar.id='__savebar';
+    bar.setAttribute('style','position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;display:flex;gap:.7em;align-items:center;max-width:92vw;padding:11px 15px;border-radius:999px;background:rgba(14,14,16,.92);color:#e9e2d2;font:600 13px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 8px 26px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)');
+    const a2=document.createElement('a'); a2.href=url; a2.download=filename; a2.textContent='⬇ Save WAV';
+    a2.setAttribute('style','color:#fff;text-decoration:none;white-space:nowrap');
+    const nm=document.createElement('span'); nm.textContent=filename;
+    nm.setAttribute('style','opacity:.6;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw');
+    const x=document.createElement('button'); x.textContent='✕'; x.setAttribute('aria-label','dismiss');
+    x.setAttribute('style','background:none;border:none;color:#e9e2d2;cursor:pointer;font-size:14px;opacity:.65;padding:0 1px');
+    x.onclick=function(){ bar.remove() };
+    a2.addEventListener('click',function(){ setTimeout(function(){ try{bar.remove()}catch(e){} },1500) });
+    bar.appendChild(a2); bar.appendChild(nm); bar.appendChild(x); document.body.appendChild(bar);
+  }catch(e){}
+  setTimeout(function(){ try{ URL.revokeObjectURL(url) }catch(e){} },300000);
+}
+
+/* ---- OFFICINA audition (► HEAR) ------------------------------------------
+   A few notes of just that voice through the REAL graph, in a short-lived
+   private context: `tubo` (and the tropa/space/master groups) hear one
+   ira–arka exchange, `wankara` hears a bar of drums. */
+TIMBRE.demo=function(group){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    const dc=new AC(), g=makeGraph(dc), t0=dc.currentTime+0.08;
+    const tab=tune?tune.tab:dealTable(P.escala,P.tono);
+    const TR=TROPAS[P.tropa]||TROPAS.media, spb=spbOf(P.bpm);
+    if(group==='wankara'){
+      const pat=[[0,1],[.5,.5],[1,.8],[1.5,.55]];
+      for(let i=0;i<pat.length;i++)
+        for(let d=0;d<TR.drummers;d++)
+          drumVoice(dc,g,t0+pat[i][0]*spb+d*0.006,pat[i][1]*(d?.82:1));
+    }else{
+      /* one exchange: the tune's own alphabet, alternating rows by the deal */
+      const seq=[2,3,4,5,4,2], sp=TP.tropa.pairDetuneCents;
+      for(let i=0;i<seq.length;i++){
+        const idx=Math.min(tab.length-1,seq[i]), row=tab[idx].row;
+        const when=t0+i*spb*0.5, dur=spb*0.46;
+        for(let ri=0;ri<TR.ranks.length;ri++)
+          for(let p=0;p<TR.pairs;p++){
+            const id=instId(TR.ranks[ri],row,p);
+            tubeVoice(dc,g,when,tab[idx].f*RANKS[TR.ranks[ri]].mul,dur,id,
+                      (tune?tune.detune[id]:0)*sp,1);
+          }
+      }
+      inhaleVoice(dc,g,t0+seq.length*spb*0.5+0.05,Math.min(.8,spb*.7),TR.ranks[TR.ranks.length-1],'ira');
+    }
+    setTimeout(function(){ try{ dc.close() }catch(e){} },5200);
+  }catch(e){}
+};
+</script>
+
+</body>
+</html>

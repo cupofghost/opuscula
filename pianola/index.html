@@ -135,7 +135,7 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;bac
   <a class="bench" href="../officina/#m=pianola" aria-label="Open in officina — the voicing bench" title="officina">officina</a>
 
   <header>
-    <div class="eyebrow">op. XXXI · Conlon Nancarrow's tempo canons</div>
+    <div class="eyebrow">op. XXXII · Conlon Nancarrow's tempo canons</div>
     <h1>Pianola</h1>
     <div class="sub"><b>One line played against itself at different speeds, meeting once.</b> Nancarrow punched his player-piano rolls by hand because paper does not care what human hands can reach. You set the tempo ratio between the voices and where in the piece they converge; the machine writes a subject, solves the arithmetic backwards from that single instant, and performs the canon on a synthesized player piano.</div>
     <div class="credit">additive inharmonic strings · hardened hammers · the pneumatic machine itself — all synthesized, no samples · twelve-tone equal temperament, the piano's own law · the roll is the score</div>
@@ -215,7 +215,7 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;bac
   </details>
 
   <div class="foot">
-    op. XXXI · <a href="../">opvscvla</a> · keys: space=play · p=pause · r=aliud · c=cut<br>
+    op. XXXII · <a href="../">opvscvla</a> · keys: space=play · p=pause · r=aliud · c=cut<br>
     1–7=canon · v=voces · m=materia · a/A=apex
   </div>
 </div>
@@ -224,7 +224,7 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;bac
 'use strict';
 
 /* =====================================================================
-   READER'S GUIDE — PIANOLA (op. XXXI)
+   READER'S GUIDE — PIANOLA (op. XXXII)
    ---------------------------------------------------------------------
    Conlon Nancarrow's tempo canons as a solved object. One SUBJECT is
    written by a MATERIA grammar (boogie / estudio / ostinato) as an event
@@ -304,7 +304,7 @@ function __mediaSessionUpdate(){
   if(!('mediaSession' in navigator))return;
   try{
     navigator.mediaSession.metadata=new MediaMetadata({
-      title:'PIANOLA — '+FAMILIES[st.canon].label, artist:'OPVSCVLA · op. XXXI',
+      title:'PIANOLA — '+FAMILIES[st.canon].label, artist:'OPVSCVLA · op. XXXII',
       album:MATERIA[st.materia].label+' · apex '+st.apex
     });
     navigator.mediaSession.playbackState=(st.playing&&!st.paused)?'playing':'paused';
@@ -630,7 +630,7 @@ const st={canon:'45',voces:2,apex:100,materia:'estudio',furia:30,tempo:112,
    LAW above (ratios, grammars, the convergence arithmetic, the density
    budget) is deliberately NOT here. */
 const TIMBRE={
-  id:'pianola', title:'PIANOLA · op. XXXI',
+  id:'pianola', title:'PIANOLA · op. XXXII',
   doc:'A player piano, synthesized from first principles. Each STRING is a stack of partials placed by real piano inharmonicity — partial n at n·f·√(1+B·n²), with B rising into the treble — each on its own exponential decay, the fundamental on a two-stage bloom-and-tail, and a detuned unison pair in the bass. The HAMMER is a few milliseconds of noise tracking the pitch plus the key-action click; its TACK morphs toward the metal-covered hammers Nancarrow had fitted — brighter, harder, shorter. The DAMPER stops a note at its written length, except in the top octaves, which on a real piano have no dampers at all. MACHINE is the pianola itself: pump and motor rumble, paper hiss, and the wheeze at the roll’s ends. Each key is baked once per pressing, at two velocity tiers, so that a full-FURIA roll can be cut quickly and cut the same bytes twice — which means STRING and HAMMER edits re-bake the kit and land on the notes struck NEXT, while notes already ringing keep the voice they were struck with. DAMPER, MACHINE, ROOM and MASTER ride in live. ► HEAR auditions a group on its own.',
   groups:{
     string:{label:'string',doc:'The struck string: an additive stack of inharmonic partials, upper ones dying first. Partial n sits at n·f·√(1+B·n²) — the stiffness of real steel wire, which is why a piano’s octaves are stretched. A strike-point comb notches the partial the hammer lands on.',params:{

@@ -1,6 +1,6 @@
 # PIANOLA — threads
 
-### 2026-07-29 · build session — PIANOLA shipped (op. XXXI provisional)
+### 2026-07-29 · build session — PIANOLA shipped (op. XXXI provisional, stamped XXXII at merge)
 
 Built the machine from `pianola/GENESIS.md`, which is now **deleted**; its
 outcome is folded in here. All three of the brief's build stages shipped: the
@@ -9,7 +9,10 @@ grammars, FURIA with its density budget, the machine bed and the tack morph),
 and the polish (pre-roll/wheeze form edges, "on this music", reduced-motion
 roll map, registry sync). Numeral **XXXI** taken from `node dev/check.mjs
 --next` and flagged provisional — the brief said XXXII, but SIKU is not built
-yet and `check.mjs` fails on a gap, so XXXI is what was free.
+yet and `check.mjs` fails on a gap, so XXXI is what was free. SIKU merged
+first and took XXXI, so this PR was renumbered to **op. XXXII** — the
+numeral the brief originally called for — while resolving the resulting
+merge conflict against `main`.
 
 **The one piece of arithmetic.** Each voice has a closed-form beat→seconds map
 `T_i(b)`; APEX picks an anchor beat `b*` on a phrase head; `t_c = max_i

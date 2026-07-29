@@ -1,0 +1,15 @@
+{
+  "schemaId": "siku",
+  "groups": 5,
+  "params": 24,
+  "mustContain": [
+    "officina:1",
+    "__iosAudio",
+    "OfflineAudioContext",
+    "mediaSession",
+    "ENGINE-BEGIN",
+    "dealTable",
+    "soundBeats",
+    "genBreath"
+  ]
+}
