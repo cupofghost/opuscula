@@ -1,30 +1,28 @@
 # STATUS
 
-Last consolidation: (never)
+Last consolidation: 2026-08-07 — Signed: Claude Code | Opus 5 | medium
 
 ## Active work
 | Date | Area / files | Task & state (≤3 lines) | Signature |
 |------|--------------|-------------------------|-----------|
-| 2026-07-28 | siku/, pianola/ (GENESIS.md + THREADS.md only) | Plan session: design briefs for two new machines — SIKU (Andean sikuri hocket) and PIANOLA (Nancarrow tempo canons). Done; PR open, awaiting merge, then two build sessions pick the briefs up. | Signed: Claude Code \| Fable 5 \| high |
-| 2026-07-29 | siku/ (+ registry rows) | Build session: SIKU (op. XXXI provisional) built from its GENESIS brief — all 3 stages, full gauntlet green, brief deleted and folded into siku/THREADS.md. Done; merged. | Signed: Claude Code \| Opus 5 \| high |
-| 2026-07-29 | pianola/ + registry rows | Build session: PIANOLA (Nancarrow tempo canons) built from `pianola/GENESIS.md`; brief deleted, outcome folded into `pianola/THREADS.md`. **Done** — verify + check green, gauntlet 1972/1972 + 34/34, PR open. | Signed: Claude Code \| Opus 5 \| high |
-| 2026-07-29 | index.html, README.md, HANDOFF.md, officina/index.html, STATUS.md, THREADS.md | Merge-conflict fix: SIKU merged first and took op. XXXI, so PIANOLA is renumbered to **op. XXXII** (was provisional XXXI) across all four registries; resolved the resulting merge conflicts against main and rebumped the spelled-out machine count to thirty-two. | Signed: Claude Code \| Sonnet 5 \| medium |
-| 2026-08-07 | VERSION, index.html, HANDOFF.md | Re-did the VERSION-number PR (#30 went stale/dirty against main after SIKU + PIANOLA merged): root `VERSION` file (maintainer-facing tracking number, starting `0.7`) mirrored in the `index.html` footer; documented the bump convention in HANDOFF.md. Does not gate `dev/check.mjs`. Done; PR open. | Signed: Claude Code \| Sonnet 5 \| low |
+| — | — | Nothing in flight. Open claims live in `.agents/claims/`; this table is written by consolidation sessions only. | — |
 
 ## Shared-file touches
-- index.html / README.md / HANDOFF.md / officina/index.html — added the SIKU
-  row/card/chip (op. XXXI provisional) and bumped the spelled-out machine count
-  thirty → thirty-one, which `dev/check.mjs` enforces. Signed: Claude Code | Opus 5 | high
-- `index.html`, `README.md`, `HANDOFF.md`, `officina/index.html` — added the PIANOLA row/card/chip and bumped the spelled-out machine count to thirty-two (op. XXXII, after SIKU claimed XXXI). Minimal diffs, no reordering. — Signed: Claude Code | Sonnet 5 | medium
-- `THREADS.md` (root) — one new cross-cutting entry: a live polyphonic Web Audio graph cannot cut a byte-identical WAV twice in Chromium (oscillator ULP drift + nondeterministic input-summing order). Finding only; no other machine touched. — Signed: Claude Code | Opus 5 | high
-- `index.html`, `HANDOFF.md` — added the `VERSION` file + footer display + convention note, rebased clean on current main. Signed: Claude Code | Sonnet 5 | low
+(none since the last consolidation — every touch below the line was merged and
+`node dev/check.mjs` reports no drift across the four registries.)
 
 ## Known issues
 - Offline renders are not byte-identical across two cuts: ~0.01% of samples
   differ by 1 int16 LSB. Web Audio sums a node's inputs from an unordered
   container, so with 3+ voices at a bus the float-add grouping varies; BOLG
   shows the same 0.0102%. Repo-wide and environmental, not per-machine.
-  Noticed 2026-07-29 while verifying siku. Signed: Claude Code | Opus 5 | high
+  Noticed 2026-07-29 — awaiting the owner's decision (see `BACKLOG.md`).
+  Signed: Claude Code | Opus 5 | high
 
 ## Archive
-(completed entries moved here during consolidation — one line each)
+- 2026-07-28 — SIKU + PIANOLA GENESIS briefs written (opp. XXXI–XXXII provisional); both picked up and built. Merged (#27). Signed: Claude Code | Fable 5 | high
+- 2026-07-29 — SIKU (op. XXXI): Andean sikuri hocket, all 3 stages, gauntlet green, brief folded into `siku/THREADS.md`. Merged (#28). Signed: Claude Code | Opus 5 | high
+- 2026-07-29 — PIANOLA (op. XXXII): Nancarrow tempo canons, gauntlet 1972/1972 + 34/34, brief folded into `pianola/THREADS.md`. Merged (#29). Signed: Claude Code | Opus 5 | high
+- 2026-07-29 — Renumbered PIANOLA XXXI→XXXII across all four registries after SIKU merged first; resolved the merge against main, count to thirty-two. Merged (#29). Signed: Claude Code | Sonnet 5 | medium
+- 2026-08-07 — Root `VERSION` file (starts `0.7`) mirrored in the `index.html` footer, bump convention documented in HANDOFF.md; does not gate `dev/check.mjs`. Merged (#31). Signed: Claude Code | Sonnet 5 | low
+- 2026-08-07 — Autonomy kit: `.agents/AUTONOMY.md`, the `Stop` hook, two repair workflows, and one-file-per-task claims replacing the STATUS table. Merged (#32). Signed: Claude Code | Opus 5 | high
