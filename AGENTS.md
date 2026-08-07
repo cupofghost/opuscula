@@ -1,14 +1,24 @@
-# Unified Agent Workflow (v1.1 — 2026-07-23)
+# Unified Agent Workflow (v1.2 — 2026-08-07)
 
 These rules apply to every AI agent (Claude, Kimi, Gemini, or other) working in this repo.
 The owner is not a coder. Be efficient, be brief, and never assume another agent's work is broken.
 
+## 0. Autonomy (read `.agents/AUTONOMY.md` — it is short and it is binding)
+You commit, push, **open the PR**, and drive CI to green without being asked.
+The owner's only job is clicking Merge. A session is not finished until a PR is
+open and green. Never end a turn asking whether to commit, push, or open a PR —
+the answer is always yes. `/ship` does the whole tail end; `/next` starts the
+next thing instead of idling.
+
 ## 1. Start of every session (do this first, cheaply)
 1. Read this file and `STATUS.md`. Do NOT read the whole repo.
 2. Read only the files relevant to your task.
-3. Claim your work: add one line to the **Active work** table in `STATUS.md`
-   (area, task, agent signature, date). If your area is already claimed by
-   another agent with a recent date, pick a different task or tell the owner.
+3. Claim your work by **creating a file**: `.agents/claims/<YYYY-MM-DD>-<area>-<slug>.md`
+   (template in `.agents/claims/README.md`). Do not add a row to `STATUS.md` —
+   concurrent agents conflict on that table; new files never conflict.
+   `STATUS.md` is written by consolidation sessions only.
+   If your area is already claimed with a date inside the last 7 days, take a
+   different item from `BACKLOG.md` rather than asking which to do.
 
 ## 2. Work rules
 - Stay inside your claimed area. Do not edit files outside it.
@@ -51,15 +61,21 @@ Every commit message AND every `STATUS.md` entry ends with a signature:
 
 Example: `Signed: Claude Code | Opus 4.8 | high`
 
-## 6. End of every session
-1. Update your line in `STATUS.md`: mark done or describe the handoff state in ≤3 lines.
-2. Commit with a short message (one line what, one line why) plus your signature.
-3. Run the **consolidation check** below and report the result to the owner in one sentence.
+## 6. End of every session — run `/ship`
+1. Update your claim file in `.agents/claims/`: mark it shipped, or describe the
+   handoff state in ≤3 lines.
+2. Commit (one line what, one line why, plus your signature) and push:
+   `SIGN="<program> | <model> | <effort>" .agents/ship.sh "<subject>"`
+3. **Open the PR yourself** — ready for review, never draft — then watch CI and
+   fix it until it is green. If it conflicts with `main`, merge `main` in and
+   resolve it yourself.
+4. Run the **consolidation check** below and report the result in one sentence.
+5. Still have room? Don't wait for the merge — `/next` (`.agents/AUTONOMY.md` §6).
 
 ## 7. Consolidation check (tell the owner!)
 Recommend a consolidation session if ANY of these is true:
 - 2+ agents have touched the same shared file since the last consolidation.
-- 8+ entries have been added to **Active work** since the last consolidation.
+- 8+ files have piled up in `.agents/claims/` since the last consolidation.
 - Anything sits in **Known issues** older than 2 weeks.
 - Two entries in `STATUS.md` describe overlapping or conflicting work.
 
@@ -69,10 +85,11 @@ Say exactly one of:
 
 ## 8. Consolidation sessions (one focused chat, occasionally)
 When the owner starts a chat with "run consolidation":
-1. Read `STATUS.md` fully and skim recent commit messages.
+1. Read `STATUS.md` fully, list `.agents/claims/`, and skim recent commit messages.
 2. Resolve conflicts, merge duplicate work, verify shared files are coherent.
-3. Archive completed entries: move them from **Active work** to the bottom of
-   `STATUS.md` under **Archive**, keeping only the one-line summary + signature.
+3. Archive completed work: for every claim whose PR is merged, add its one-line
+   summary + signature to **Archive** at the bottom of `STATUS.md` and delete the
+   claim file. Leave claims whose PRs are still open.
 4. Reset the consolidation counter by adding a line: `Last consolidation: <date> — Signed: ...`
 5. Ask the owner before deleting anything or changing behavior of working code.
 6. Also scan for accidentally committed PII or secrets (section 3) and report findings.
