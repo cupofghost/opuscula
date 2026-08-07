@@ -1,0 +1,81 @@
+name: pr-refresh
+
+# Keeps agent PRs mergeable without the owner touching them.
+#
+# For every open PR: update it when it falls behind main, label it when it is
+# clean and green, label it when it conflicts. No AI, no secrets, no cost —
+# just the "Update branch" button, pressed on a schedule.
+#
+# Optional: set an AGENT_PAT secret (fine-grained, contents:write +
+# pull_requests:write on this repo). Branch updates made with the default
+# GITHUB_TOKEN do not re-trigger CI, so without a PAT a freshly-updated PR
+# shows its previous check results until something else pushes to it.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: pr-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Refresh open PRs
+        env:
+          GH_TOKEN: ${{ secrets.AGENT_PAT || github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          ensure_label() {
+            gh label create "$1" -R "$REPO" --color "$2" --description "$3" 2>/dev/null || true
+          }
+          ensure_label ready-to-merge 0e8a16 "CI green, no conflicts — the owner can merge this"
+          ensure_label needs-rebase   d93f0b "Conflicts with main; the authoring agent should resolve"
+
+          prs=$(gh pr list -R "$REPO" --state open --limit 50 \
+                  --json number,mergeStateStatus,isDraft,headRefName,title)
+
+          echo "$prs" | jq -c '.[]' | while read -r pr; do
+            n=$(jq -r .number       <<<"$pr")
+            state=$(jq -r .mergeStateStatus <<<"$pr")
+            draft=$(jq -r .isDraft  <<<"$pr")
+            head=$(jq -r .headRefName <<<"$pr")
+            printf '#%s %-28s %s\n' "$n" "$head" "$state"
+
+            [ "$draft" = "true" ] && continue
+
+            add()  { gh pr edit "$n" -R "$REPO" --add-label    "$1" >/dev/null 2>&1 || true; }
+            drop() { gh pr edit "$n" -R "$REPO" --remove-label "$1" >/dev/null 2>&1 || true; }
+
+            case "$state" in
+              BEHIND)
+                echo "  -> updating branch from main"
+                gh api -X PUT "repos/$REPO/pulls/$n/update-branch" \
+                  -H "Accept: application/vnd.github+json" >/dev/null 2>&1 \
+                  && echo "  -> updated" || echo "  -> update failed (probably conflicts)"
+                drop ready-to-merge
+                ;;
+              DIRTY)
+                echo "  -> conflicts with main"
+                add needs-rebase; drop ready-to-merge
+                ;;
+              CLEAN)
+                add ready-to-merge; drop needs-rebase
+                ;;
+              *)
+                drop ready-to-merge; drop needs-rebase
+                ;;
+            esac
+          done
