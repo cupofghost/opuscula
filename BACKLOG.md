@@ -24,6 +24,10 @@ moves it out.
 - [ ] docs — `AGENTS.md` §8 never says who clears **Shared-file touches** in
       `STATUS.md`, so it grows forever between consolidations. Add the one line
       saying the consolidation session empties it. — S
+- [ ] dev — after PR #34, every card on the landing page carries `id="folder"`
+      and every link home inside a work points at `../#folder`. Nothing
+      enforces it, so a new machine can silently lose the return-scroll. Add
+      that pair as a fifth check in `dev/check.mjs`. — S
 
 ## Needs the owner's decision (agents: do not start these)
 
